@@ -1,102 +1,772 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cloudy - Agent Skills Repository</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloudy</title>
   <style>
+    :root {
+      --bg: #0d0f17;
+      --surface: #161927;
+      --surface2: #1e2235;
+      --border: #2a2f45;
+      --accent: #6366f1;
+      --accent2: #818cf8;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 10px;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f1117;
-      color: #e2e8f0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
-    }
-    .container {
-      max-width: 700px;
-      width: 100%;
-      text-align: center;
-    }
-    .icon {
-      font-size: 4rem;
-      margin-bottom: 1.5rem;
-    }
-    h1 {
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 0.5rem;
-    }
-    .subtitle {
-      font-size: 1.1rem;
-      color: #94a3b8;
-      margin-bottom: 2.5rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2.5rem;
-    }
-    .card {
-      background: #1e2130;
-      border: 1px solid #2d3349;
-      border-radius: 12px;
-      padding: 1.25rem;
-      text-align: left;
-    }
-    .card-title {
-      font-weight: 600;
-      color: #a5b4fc;
-      margin-bottom: 0.4rem;
-      font-size: 0.9rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    .card-desc {
-      font-size: 0.85rem;
-      color: #64748b;
-      line-height: 1.5;
-    }
-    .badge {
-      display: inline-block;
-      background: #312e81;
-      color: #a5b4fc;
-      border-radius: 20px;
-      padding: 0.3rem 1rem;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    /* ── UTILS ── */
+    .hidden { display: none !important; }
+    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: var(--radius); border: none; cursor: pointer; font-size: .9rem; font-weight: 500; transition: opacity .15s, transform .1s; }
+    .btn:hover { opacity: .85; }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: var(--accent); opacity:1; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: .3rem .7rem; font-size: .8rem; }
+    input, textarea, select { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); padding: .55rem .8rem; font-size: .9rem; width: 100%; outline: none; transition: border-color .2s; }
+    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    label { font-size: .85rem; color: var(--muted); margin-bottom: .3rem; display: block; }
+    .field { margin-bottom: 1rem; }
+    .tag { display: inline-block; padding: .15rem .5rem; border-radius: 20px; font-size: .7rem; font-weight: 600; }
+    .tag-pub { background: #14532d; color: #86efac; }
+    .tag-priv { background: #3b1f6e; color: #c4b5fd; }
+    .tag-dep { background: #164e63; color: #67e8f9; }
+
+    /* ── AUTH ── */
+    #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 400px; }
+    .auth-logo { text-align: center; margin-bottom: 1.8rem; }
+    .auth-logo .cloud { font-size: 2.5rem; }
+    .auth-logo h1 { font-size: 1.8rem; font-weight: 800; color: #fff; }
+    .auth-logo p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
+    .auth-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+    .auth-tab { flex: 1; padding: .5rem; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: .9rem; transition: all .2s; }
+    .auth-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .auth-err { color: var(--danger); font-size: .82rem; margin-top: .5rem; min-height: 1rem; }
+
+    /* ── LAYOUT ── */
+    #app { display: none; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .nav-left { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-logo { font-size: 1.2rem; font-weight: 800; color: #fff; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
+    .nav-links { display: flex; gap: .5rem; }
+    .nav-link { padding: .4rem .8rem; border-radius: 8px; font-size: .85rem; color: var(--muted); cursor: pointer; border: none; background: transparent; transition: all .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface2); }
+    .nav-right { display: flex; align-items: center; gap: .8rem; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    main { padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+
+    /* ── PAGES ── */
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .8rem; }
+    .page-title { font-size: 1.4rem; font-weight: 700; }
+    .welcome-banner { background: linear-gradient(135deg, #312e81 0%, #4c1d95 100%); border-radius: 14px; padding: 1.8rem 2rem; margin-bottom: 2rem; }
+    .welcome-banner h2 { font-size: 1.6rem; font-weight: 800; color: #fff; letter-spacing: .02em; }
+    .welcome-banner p { color: #c4b5fd; margin-top: .3rem; font-size: .9rem; }
+
+    /* ── PROJECT CARDS ── */
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .project-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+    .project-card-title { font-weight: 600; font-size: 1rem; color: #fff; }
+    .project-card-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; min-height: 2.5rem; }
+    .project-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: .9rem; }
+    .project-card-actions { display: flex; gap: .4rem; }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-size: 1.1rem; color: var(--text); margin-bottom: .5rem; }
+
+    /* ── DISCOVER ── */
+    .search-bar { display: flex; gap: .6rem; margin-bottom: 1.5rem; }
+    .search-bar input { flex: 1; }
+
+    /* ── MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+    .modal-title { font-size: 1.1rem; font-weight: 700; }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; }
+    .modal-footer { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+    /* ── PROFILE ── */
+    .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; max-width: 500px; }
+    .profile-avatar-big { width: 70px; height: 70px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem; }
+    .profile-info { margin-bottom: 1.5rem; }
+    .profile-info h2 { font-size: 1.3rem; font-weight: 700; }
+    .profile-info .profile-link { font-size: .85rem; color: var(--accent2); margin-top: .2rem; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+    .toggle-label { font-size: .9rem; }
+    .toggle { position: relative; width: 42px; height: 24px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 24px; cursor: pointer; transition: background .2s; }
+    .toggle-slider:before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+    /* ── DEPLOYMENT ── */
+    .deploy-steps { display: flex; flex-direction: column; gap: .6rem; margin: 1rem 0; }
+    .deploy-step { display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; background: var(--surface2); border-radius: 8px; font-size: .88rem; }
+    .step-icon { font-size: 1.1rem; }
+    .step-done { color: var(--success); }
+    .step-active { color: var(--warn); }
+    .step-pending { color: var(--muted); }
+    .deploy-url { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .7rem 1rem; font-family: monospace; font-size: .85rem; color: var(--accent2); margin-top: .8rem; word-break: break-all; }
+
+    /* ── PROJECT DETAIL ── */
+    .project-detail { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
+    .project-detail-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .project-detail-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .info-row { display: flex; gap: .5rem; align-items: center; margin-top: .4rem; flex-wrap: wrap; }
+
+    /* ── GITHUB ── */
+    .github-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; max-width: 500px; }
+    .github-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; }
+    .github-card p { color: var(--muted); font-size: .88rem; margin-bottom: 1.2rem; }
+
+    /* ── TOAST ── */
+    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
+    .toast-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: .7rem 1.1rem; font-size: .88rem; animation: slideIn .2s ease; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
+    .toast-item.success { border-color: var(--success); color: var(--success); }
+    .toast-item.error { border-color: var(--danger); color: var(--danger); }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="icon">☁️</div>
-    <h1>Cloudy</h1>
-    <p class="subtitle">A curated library of agent skills and instructions for the Replit AI ecosystem.</p>
-    <div class="grid">
-      <div class="card">
-        <div class="card-title">Core Skills</div>
-        <div class="card-desc">Database, deployment, canvas, delegation, environment secrets, and more.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Design Tools</div>
-        <div class="card-desc">Mockup sandbox, design exploration, and canvas-based prototyping workflows.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Integrations</div>
-        <div class="card-desc">Stripe, RevenueCat, external APIs, and Replit-native integration connectors.</div>
-      </div>
-      <div class="card">
-        <div class="card-title">Secondary Skills</div>
-        <div class="card-desc">Ad creative, SEO auditing, legal contracts, meal planning, and 30+ more specialized skills.</div>
+
+<!-- ===== AUTH ===== -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="cloud">☁️</div>
+      <h1>Cloudy</h1>
+      <p>Hébergez, partagez et déployez vos projets</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Connexion</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Inscription</button>
+    </div>
+    <!-- Login -->
+    <div id="tab-login">
+      <div class="field"><label>Nom d'utilisateur</label><input id="login-user" type="text" placeholder="ex: johndoe" /></div>
+      <div class="field"><label>Mot de passe</label><input id="login-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Se connecter</button>
+      <div class="auth-err" id="login-err"></div>
+    </div>
+    <!-- Register -->
+    <div id="tab-register" class="hidden">
+      <div class="field"><label>Nom d'utilisateur</label><input id="reg-user" type="text" placeholder="ex: johndoe" /></div>
+      <div class="field"><label>Email</label><input id="reg-email" type="email" placeholder="ex: john@mail.com" /></div>
+      <div class="field"><label>Mot de passe</label><input id="reg-pass" type="password" placeholder="••••••••" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Créer un compte</button>
+      <div class="auth-err" id="reg-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <nav>
+    <div class="nav-left">
+      <div class="nav-logo" onclick="navigate('dashboard')">☁️ Cloudy</div>
+      <div class="nav-links">
+        <button class="nav-link" id="nav-dashboard" onclick="navigate('dashboard')">Dashboard</button>
+        <button class="nav-link" id="nav-discover" onclick="navigate('discover')">Découvrir</button>
+        <button class="nav-link" id="nav-github" onclick="navigate('github')">Cloner GitHub</button>
       </div>
     </div>
-    <span class="badge">agent skills repository</span>
+    <div class="nav-right">
+      <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()">+ Nouveau projet</button>
+      <div class="avatar" id="nav-avatar" onclick="navigate('profile')" title="Mon profil"></div>
+    </div>
+  </nav>
+  <main>
+
+    <!-- DASHBOARD -->
+    <div class="page" id="page-dashboard">
+      <div class="welcome-banner">
+        <h2 id="welcome-text">BIENVENUE</h2>
+        <p>Retrouvez tous vos projets ici.</p>
+      </div>
+      <div class="page-header">
+        <span class="page-title">Mes projets</span>
+        <div style="display:flex;gap:.5rem;align-items:center;">
+          <input type="text" id="dash-search" placeholder="Rechercher..." style="width:200px" oninput="renderDashboard()" />
+          <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()">+ Nouveau</button>
+        </div>
+      </div>
+      <div class="projects-grid" id="my-projects"></div>
+    </div>
+
+    <!-- DISCOVER -->
+    <div class="page" id="page-discover">
+      <div class="page-header"><span class="page-title">Découvrir</span></div>
+      <div class="search-bar">
+        <input type="text" id="discover-search" placeholder="Rechercher des projets publics..." oninput="renderDiscover()" />
+        <button class="btn btn-ghost" onclick="renderDiscover()">🔍 Chercher</button>
+      </div>
+      <div class="projects-grid" id="public-projects"></div>
+    </div>
+
+    <!-- GITHUB -->
+    <div class="page" id="page-github">
+      <div class="github-card">
+        <h2>☁️ Cloudy demande le repo GitHub</h2>
+        <p>Entrez l'URL d'un dépôt GitHub pour le cloner dans Cloudy et créer un projet à partir de ce repo.</p>
+        <div class="field">
+          <label>URL du repo GitHub</label>
+          <input id="github-url" type="text" placeholder="https://github.com/utilisateur/repo" />
+        </div>
+        <div class="field">
+          <label>Nom du projet (optionnel)</label>
+          <input id="github-name" type="text" placeholder="Laissez vide pour utiliser le nom du repo" />
+        </div>
+        <div class="field">
+          <label>Description (optionnelle)</label>
+          <input id="github-desc" type="text" placeholder="Description de votre projet..." />
+        </div>
+        <div class="field">
+          <label>Visibilité</label>
+          <select id="github-vis">
+            <option value="public">Public</option>
+            <option value="private">Privé</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="cloneGithub()">Cloner le repo</button>
+        <div id="github-result" style="margin-top:1rem;color:var(--muted);font-size:.85rem;"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="page-profile">
+      <div class="profile-card">
+        <div class="profile-avatar-big" id="profile-avatar-big"></div>
+        <div class="profile-info">
+          <h2 id="profile-username"></h2>
+          <div class="profile-link" id="profile-link-display"></div>
+        </div>
+        <div class="field">
+          <label>Lien de profil personnalisé</label>
+          <div style="display:flex;gap:.5rem;">
+            <input id="profile-link-input" type="text" placeholder="ex: mon-pseudo-cloudy" />
+            <button class="btn btn-primary btn-sm" onclick="saveProfileLink()">Enregistrer</button>
+          </div>
+          <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Votre lien : cloudy.app/<span id="profile-link-preview">...</span></small>
+        </div>
+        <div style="margin-top:1rem;">
+          <button class="btn btn-ghost btn-sm" onclick="doLogout()">Se déconnecter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECT DETAIL -->
+    <div class="page" id="page-project">
+      <div class="project-detail" id="project-detail-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- New / Edit Project -->
+<div class="modal-overlay hidden" id="modal-project">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-project-title">Nouveau projet</span>
+      <button class="modal-close" onclick="closeModal('modal-project')">×</button>
+    </div>
+    <div class="field"><label>Nom du projet *</label><input id="proj-name" type="text" placeholder="Mon super projet" /></div>
+    <div class="field"><label>Description</label><textarea id="proj-desc" rows="3" placeholder="Décrivez votre projet..."></textarea></div>
+    <div class="field">
+      <label>Visibilité</label>
+      <select id="proj-vis">
+        <option value="public">Public — visible dans Découvrir</option>
+        <option value="private">Privé — seulement vous</option>
+      </select>
+    </div>
+    <div class="field"><label>Technologies / tags</label><input id="proj-tags" type="text" placeholder="ex: React, Python, Node.js" /></div>
+    <input type="hidden" id="proj-edit-id" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-project')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveProject()">Enregistrer</button>
+    </div>
   </div>
+</div>
+
+<!-- Deploy Modal -->
+<div class="modal-overlay hidden" id="modal-deploy">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🚀 Déployer le projet</span>
+      <button class="modal-close" onclick="closeModal('modal-deploy')">×</button>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;" id="deploy-project-name"></p>
+    <div class="deploy-steps" id="deploy-steps">
+      <div class="deploy-step step-pending"><span class="step-icon">📦</span> En attente du démarrage...</div>
+    </div>
+    <div id="deploy-url-box" class="hidden">
+      <p style="font-size:.85rem;color:var(--muted);margin-top:.8rem;">Votre projet est en ligne :</p>
+      <div class="deploy-url" id="deploy-url-value"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-deploy')" id="deploy-close-btn">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Copy Project Modal -->
+<div class="modal-overlay hidden" id="modal-copy">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">📋 Copier le projet</span>
+      <button class="modal-close" onclick="closeModal('modal-copy')">×</button>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Une copie de ce projet sera ajoutée à votre dashboard.</p>
+    <div class="field"><label>Nom de la copie</label><input id="copy-name" type="text" placeholder="Copie de Mon Projet" /></div>
+    <div class="field">
+      <label>Visibilité</label>
+      <select id="copy-vis">
+        <option value="private">Privé</option>
+        <option value="public">Public</option>
+      </select>
+    </div>
+    <input type="hidden" id="copy-src-id" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-copy')">Annuler</button>
+      <button class="btn btn-primary" onclick="doCopyProject()">Copier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete -->
+<div class="modal-overlay hidden" id="modal-delete">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🗑️ Supprimer le projet</span>
+      <button class="modal-close" onclick="closeModal('modal-delete')">×</button>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem;">Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.</p>
+    <input type="hidden" id="delete-proj-id" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-delete')">Annuler</button>
+      <button class="btn btn-danger" onclick="doDeleteProject()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ======================== STORAGE ========================
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('cloudy_' + k)); } catch { return null; } },
+  set: (k, v) => localStorage.setItem('cloudy_' + k, JSON.stringify(v)),
+  del: k => localStorage.removeItem('cloudy_' + k)
+};
+
+function getUsers() { return S.get('users') || {}; }
+function saveUsers(u) { S.set('users', u); }
+function getProjects() { return S.get('projects') || []; }
+function saveProjects(p) { S.set('projects', p); }
+function getCurrentUser() { return S.get('current_user'); }
+function setCurrentUser(u) { S.set('current_user', u); }
+
+// ======================== INIT ========================
+let currentUser = null;
+window.onload = () => {
+  const u = getCurrentUser();
+  if (u) { currentUser = u; showApp(); }
+};
+
+// ======================== AUTH ========================
+function switchAuthTab(tab) {
+  document.getElementById('tab-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('tab-register').classList.toggle('hidden', tab !== 'register');
+  document.querySelectorAll('.auth-tab').forEach((el, i) => el.classList.toggle('active', (i === 0) === (tab === 'login')));
+}
+
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-err');
+  if (!user || !pass) { err.textContent = 'Remplissez tous les champs.'; return; }
+  const users = getUsers();
+  if (!users[user] || users[user].pass !== btoa(pass)) { err.textContent = 'Identifiants incorrects.'; return; }
+  err.textContent = '';
+  currentUser = { username: user, email: users[user].email, profileLink: users[user].profileLink || user };
+  setCurrentUser(currentUser);
+  showApp();
+}
+
+function doRegister() {
+  const user = document.getElementById('reg-user').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value;
+  const err = document.getElementById('reg-err');
+  if (!user || !email || !pass) { err.textContent = 'Remplissez tous les champs.'; return; }
+  if (!/^[a-zA-Z0-9_-]{3,20}$/.test(user)) { err.textContent = "Nom d'utilisateur invalide (3-20 caractères, lettres/chiffres/_/-)"; return; }
+  if (pass.length < 6) { err.textContent = 'Mot de passe trop court (min. 6 caractères).'; return; }
+  const users = getUsers();
+  if (users[user]) { err.textContent = "Ce nom d'utilisateur est déjà pris."; return; }
+  err.textContent = '';
+  users[user] = { pass: btoa(pass), email, profileLink: user };
+  saveUsers(users);
+  currentUser = { username: user, email, profileLink: user };
+  setCurrentUser(currentUser);
+  showApp();
+}
+
+function doLogout() {
+  currentUser = null;
+  S.del('current_user');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  document.getElementById('login-err').textContent = '';
+  navigate('dashboard');
+}
+
+// ======================== APP SHOW ========================
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const initials = currentUser.username.charAt(0).toUpperCase();
+  document.getElementById('nav-avatar').textContent = initials;
+  document.getElementById('welcome-text').textContent = 'BIENVENUE ' + currentUser.username.toUpperCase();
+  navigate('dashboard');
+}
+
+// ======================== NAVIGATION ========================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-' + page)?.classList.add('active');
+  document.getElementById('nav-' + page)?.classList.add('active');
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'discover') renderDiscover();
+  if (page === 'profile') renderProfile();
+}
+
+// ======================== PROJECTS ========================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function openNewProjectModal() {
+  document.getElementById('modal-project-title').textContent = 'Nouveau projet';
+  document.getElementById('proj-name').value = '';
+  document.getElementById('proj-desc').value = '';
+  document.getElementById('proj-vis').value = 'public';
+  document.getElementById('proj-tags').value = '';
+  document.getElementById('proj-edit-id').value = '';
+  openModal('modal-project');
+}
+
+function openEditProjectModal(id) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('modal-project-title').textContent = 'Modifier le projet';
+  document.getElementById('proj-name').value = p.name;
+  document.getElementById('proj-desc').value = p.desc || '';
+  document.getElementById('proj-vis').value = p.visibility;
+  document.getElementById('proj-tags').value = (p.tags || []).join(', ');
+  document.getElementById('proj-edit-id').value = id;
+  openModal('modal-project');
+}
+
+function saveProject() {
+  const name = document.getElementById('proj-name').value.trim();
+  if (!name) { toast('Entrez un nom de projet.', 'error'); return; }
+  const editId = document.getElementById('proj-edit-id').value;
+  const projects = getProjects();
+  const tagsRaw = document.getElementById('proj-tags').value;
+  const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
+  if (editId) {
+    const idx = projects.findIndex(x => x.id === editId);
+    if (idx > -1) {
+      projects[idx].name = name;
+      projects[idx].desc = document.getElementById('proj-desc').value.trim();
+      projects[idx].visibility = document.getElementById('proj-vis').value;
+      projects[idx].tags = tags;
+      projects[idx].updatedAt = Date.now();
+    }
+    toast('Projet modifié !', 'success');
+  } else {
+    projects.push({ id: uid(), name, desc: document.getElementById('proj-desc').value.trim(), visibility: document.getElementById('proj-vis').value, tags, owner: currentUser.username, createdAt: Date.now(), updatedAt: Date.now(), deployed: false, deployedUrl: null, source: null });
+    toast('Projet créé !', 'success');
+  }
+  saveProjects(projects);
+  closeModal('modal-project');
+  renderDashboard();
+}
+
+function toggleVisibility(id) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === id);
+  if (!p || p.owner !== currentUser.username) return;
+  p.visibility = p.visibility === 'public' ? 'private' : 'public';
+  p.updatedAt = Date.now();
+  saveProjects(projects);
+  toast('Visibilité mise à jour : ' + p.visibility, 'success');
+  if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+  else openProjectDetail(id);
+}
+
+function openCopyModal(id) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('copy-name').value = 'Copie de ' + p.name;
+  document.getElementById('copy-vis').value = 'private';
+  document.getElementById('copy-src-id').value = id;
+  openModal('modal-copy');
+}
+
+function doCopyProject() {
+  const srcId = document.getElementById('copy-src-id').value;
+  const name = document.getElementById('copy-name').value.trim() || 'Copie de projet';
+  const vis = document.getElementById('copy-vis').value;
+  const projects = getProjects();
+  const src = projects.find(x => x.id === srcId);
+  if (!src) return;
+  projects.push({ ...src, id: uid(), name, visibility: vis, owner: currentUser.username, deployed: false, deployedUrl: null, createdAt: Date.now(), updatedAt: Date.now(), source: 'copie de ' + src.name });
+  saveProjects(projects);
+  toast('Projet copié dans votre dashboard !', 'success');
+  closeModal('modal-copy');
+  navigate('dashboard');
+}
+
+function openDeleteModal(id) {
+  document.getElementById('delete-proj-id').value = id;
+  openModal('modal-delete');
+}
+
+function doDeleteProject() {
+  const id = document.getElementById('delete-proj-id').value;
+  let projects = getProjects();
+  projects = projects.filter(x => !(x.id === id && x.owner === currentUser.username));
+  saveProjects(projects);
+  toast('Projet supprimé.', 'success');
+  closeModal('modal-delete');
+  renderDashboard();
+  if (document.getElementById('page-project').classList.contains('active')) navigate('dashboard');
+}
+
+// ======================== DEPLOY ========================
+function openDeployModal(id) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('deploy-project-name').textContent = 'Projet : ' + p.name;
+  document.getElementById('deploy-url-box').classList.add('hidden');
+  openModal('modal-deploy');
+  runDeployAnimation(id, p);
+}
+
+function runDeployAnimation(id, p) {
+  const stepsEl = document.getElementById('deploy-steps');
+  const steps = [
+    { icon: '📦', label: 'Préparation des fichiers...' },
+    { icon: '🔧', label: 'Compilation du projet...' },
+    { icon: '🌐', label: 'Mise en ligne sur les serveurs Cloudy...' },
+    { icon: '🔒', label: 'Configuration SSL / HTTPS...' },
+    { icon: '✅', label: 'Déploiement réussi !' }
+  ];
+  stepsEl.innerHTML = '';
+  steps.forEach((s, i) => {
+    const div = document.createElement('div');
+    div.className = 'deploy-step step-pending';
+    div.id = 'deploy-step-' + i;
+    div.innerHTML = `<span class="step-icon">${s.icon}</span> ${s.label}`;
+    stepsEl.appendChild(div);
+  });
+  let i = 0;
+  function next() {
+    if (i > 0) document.getElementById('deploy-step-' + (i - 1))?.classList.replace('step-active', 'step-done');
+    if (i < steps.length) {
+      document.getElementById('deploy-step-' + i)?.classList.replace('step-pending', 'step-active');
+      i++;
+      setTimeout(next, 800 + Math.random() * 400);
+    } else {
+      const url = 'https://' + p.name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + id.slice(-4) + '.cloudy.app';
+      document.getElementById('deploy-url-value').textContent = url;
+      document.getElementById('deploy-url-box').classList.remove('hidden');
+      const projects = getProjects();
+      const proj = projects.find(x => x.id === id);
+      if (proj) { proj.deployed = true; proj.deployedUrl = url; saveProjects(projects); }
+      if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+      if (document.getElementById('page-project').classList.contains('active')) openProjectDetail(id);
+      toast('🚀 Projet déployé avec succès !', 'success');
+    }
+  }
+  setTimeout(next, 200);
+}
+
+// ======================== RENDER DASHBOARD ========================
+function renderDashboard() {
+  const q = (document.getElementById('dash-search')?.value || '').toLowerCase();
+  const projects = getProjects().filter(p => p.owner === currentUser.username && (!q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q)));
+  const el = document.getElementById('my-projects');
+  if (projects.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📁</div><h3>${q ? 'Aucun résultat' : 'Aucun projet pour l\'instant'}</h3><p>${q ? 'Essayez un autre terme.' : 'Créez votre premier projet avec le bouton + Nouveau.'}</p></div>`;
+    return;
+  }
+  el.innerHTML = projects.sort((a, b) => b.updatedAt - a.updatedAt).map(p => projectCard(p, true)).join('');
+}
+
+function renderDiscover() {
+  const q = (document.getElementById('discover-search')?.value || '').toLowerCase();
+  const projects = getProjects().filter(p => p.visibility === 'public' && (!q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || (p.tags || []).some(t => t.toLowerCase().includes(q))));
+  const el = document.getElementById('public-projects');
+  if (projects.length === 0) {
+    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🌍</div><h3>${q ? 'Aucun projet trouvé' : 'Aucun projet public'}</h3><p>${q ? 'Essayez un autre terme de recherche.' : 'Les projets publics apparaîtront ici.'}</p></div>`;
+    return;
+  }
+  el.innerHTML = projects.sort((a, b) => b.updatedAt - a.updatedAt).map(p => projectCard(p, p.owner === currentUser.username)).join('');
+}
+
+function projectCard(p, isOwner) {
+  const tags = (p.tags || []).map(t => `<span style="background:var(--surface2);color:var(--muted);padding:.1rem .4rem;border-radius:4px;font-size:.72rem;">${esc(t)}</span>`).join(' ');
+  const depBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Déployer">🚀</button>` : '';
+  const visBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleVisibility('${p.id}')" title="Changer visibilité">${p.visibility === 'public' ? '🔓' : '🔒'}</button>` : '';
+  const editBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditProjectModal('${p.id}')" title="Modifier">✏️</button>` : '';
+  const delBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeleteModal('${p.id}')" title="Supprimer">🗑️</button>` : '';
+  const copyBtn = `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCopyModal('${p.id}')" title="Copier">📋</button>`;
+  const depTag = p.deployed ? `<span class="tag tag-dep">en ligne</span>` : '';
+  const visTag = `<span class="tag ${p.visibility === 'public' ? 'tag-pub' : 'tag-priv'}">${p.visibility === 'public' ? 'public' : 'privé'}</span>`;
+  return `<div class="project-card" onclick="openProjectDetail('${p.id}')">
+    <div class="project-card-header">
+      <span class="project-card-title">${esc(p.name)}</span>
+      <div style="display:flex;gap:.3rem;">${visTag}${depTag}</div>
+    </div>
+    <div class="project-card-desc">${esc(p.desc || 'Aucune description.')}</div>
+    ${tags ? `<div style="margin-top:.5rem;display:flex;gap:.3rem;flex-wrap:wrap;">${tags}</div>` : ''}
+    <div class="project-card-footer">
+      <span style="font-size:.75rem;color:var(--muted);">par ${esc(p.owner)}</span>
+      <div class="project-card-actions">${copyBtn}${visBtn}${editBtn}${depBtn}${delBtn}</div>
+    </div>
+  </div>`;
+}
+
+// ======================== PROJECT DETAIL ========================
+function openProjectDetail(id) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === id);
+  if (!p) return;
+  const isOwner = p.owner === currentUser.username;
+  const tags = (p.tags || []).map(t => `<span style="background:var(--surface2);color:var(--muted);padding:.2rem .6rem;border-radius:6px;font-size:.78rem;">${esc(t)}</span>`).join(' ');
+  const depSection = p.deployed ? `<div style="margin-top:1rem;"><p style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem;">URL de déploiement :</p><div class="deploy-url">${esc(p.deployedUrl)}</div></div>` : '';
+  const ownerActions = isOwner ? `
+    <button class="btn btn-ghost btn-sm" onclick="openEditProjectModal('${id}')">✏️ Modifier</button>
+    <button class="btn btn-ghost btn-sm" onclick="toggleVisibility('${id}'); setTimeout(()=>openProjectDetail('${id}'), 100);">${p.visibility === 'public' ? '🔒 Rendre privé' : '🔓 Rendre public'}</button>
+    <button class="btn btn-primary btn-sm" onclick="openDeployModal('${id}')">🚀 Déployer</button>
+    <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${id}')">🗑️ Supprimer</button>
+  ` : '';
+  document.getElementById('project-detail-content').innerHTML = `
+    <div class="project-detail-header">
+      <div>
+        <h2 style="font-size:1.5rem;font-weight:800;">${esc(p.name)}</h2>
+        <div class="info-row">
+          <span class="tag ${p.visibility === 'public' ? 'tag-pub' : 'tag-priv'}">${p.visibility}</span>
+          ${p.deployed ? '<span class="tag tag-dep">déployé</span>' : ''}
+          <span style="font-size:.8rem;color:var(--muted);">par ${esc(p.owner)}</span>
+          ${p.source ? `<span style="font-size:.8rem;color:var(--muted);">• ${esc(p.source)}</span>` : ''}
+        </div>
+      </div>
+      <div class="project-detail-actions">
+        <button class="btn btn-ghost btn-sm" onclick="openCopyModal('${id}')">📋 Copier</button>
+        ${ownerActions}
+      </div>
+    </div>
+    <p style="color:var(--muted);line-height:1.7;">${esc(p.desc || 'Aucune description fournie.')}</p>
+    ${tags ? `<div style="margin-top:1rem;display:flex;gap:.4rem;flex-wrap:wrap;">${tags}</div>` : ''}
+    ${depSection}
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;gap:1.5rem;font-size:.8rem;color:var(--muted);">
+      <span>Créé le ${new Date(p.createdAt).toLocaleDateString('fr-FR')}</span>
+      <span>Mis à jour le ${new Date(p.updatedAt).toLocaleDateString('fr-FR')}</span>
+    </div>
+    <div style="margin-top:1rem;"><button class="btn btn-ghost btn-sm" onclick="navigate('dashboard')">← Retour au dashboard</button></div>
+  `;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-project').classList.add('active');
+}
+
+// ======================== GITHUB CLONE ========================
+function cloneGithub() {
+  const url = document.getElementById('github-url').value.trim();
+  const resultEl = document.getElementById('github-result');
+  if (!url || !url.includes('github.com')) { toast('Entrez une URL GitHub valide.', 'error'); return; }
+  const parts = url.replace(/\.git$/, '').split('/');
+  const repoName = parts[parts.length - 1] || 'projet-github';
+  const name = document.getElementById('github-name').value.trim() || repoName;
+  const desc = document.getElementById('github-desc').value.trim() || 'Cloné depuis ' + url;
+  const vis = document.getElementById('github-vis').value;
+  resultEl.textContent = '⏳ Cloudy clone le repo GitHub...';
+  setTimeout(() => {
+    const projects = getProjects();
+    projects.push({ id: uid(), name, desc, visibility: vis, tags: ['GitHub'], owner: currentUser.username, createdAt: Date.now(), updatedAt: Date.now(), deployed: false, deployedUrl: null, source: 'github: ' + url });
+    saveProjects(projects);
+    resultEl.textContent = '';
+    document.getElementById('github-url').value = '';
+    document.getElementById('github-name').value = '';
+    document.getElementById('github-desc').value = '';
+    toast('✅ Repo cloné et ajouté à votre dashboard !', 'success');
+    navigate('dashboard');
+  }, 1200);
+}
+
+// ======================== PROFILE ========================
+function renderProfile() {
+  const u = currentUser;
+  document.getElementById('profile-avatar-big').textContent = u.username.charAt(0).toUpperCase();
+  document.getElementById('profile-username').textContent = u.username;
+  document.getElementById('profile-link-display').textContent = 'cloudy.app/' + (u.profileLink || u.username);
+  document.getElementById('profile-link-input').value = u.profileLink || u.username;
+  document.getElementById('profile-link-preview').textContent = u.profileLink || u.username;
+  document.getElementById('profile-link-input').oninput = function() {
+    document.getElementById('profile-link-preview').textContent = this.value || '...';
+  };
+}
+
+function saveProfileLink() {
+  const val = document.getElementById('profile-link-input').value.trim();
+  if (!val) { toast('Entrez un lien de profil.', 'error'); return; }
+  if (!/^[a-zA-Z0-9_-]{2,30}$/.test(val)) { toast('Lien invalide (lettres, chiffres, - ou _)', 'error'); return; }
+  const users = getUsers();
+  if (users[currentUser.username]) { users[currentUser.username].profileLink = val; saveUsers(users); }
+  currentUser.profileLink = val;
+  setCurrentUser(currentUser);
+  document.getElementById('profile-link-display').textContent = 'cloudy.app/' + val;
+  document.getElementById('profile-link-preview').textContent = val;
+  toast('Lien de profil mis à jour !', 'success');
+}
+
+// ======================== MODAL HELPERS ========================
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden')); });
+
+// ======================== TOAST ========================
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + type;
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ======================== ESCAPE ========================
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
 </body>
 </html>
