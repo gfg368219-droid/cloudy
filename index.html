@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloudy - Agent Skills Repository</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+    }
+    .icon {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+    }
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      margin-bottom: 2.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .card {
+      background: #1e2130;
+      border: 1px solid #2d3349;
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: left;
+    }
+    .card-title {
+      font-weight: 600;
+      color: #a5b4fc;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .card-desc {
+      font-size: 0.85rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      background: #312e81;
+      color: #a5b4fc;
+      border-radius: 20px;
+      padding: 0.3rem 1rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon">☁️</div>
+    <h1>Cloudy</h1>
+    <p class="subtitle">A curated library of agent skills and instructions for the Replit AI ecosystem.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Core Skills</div>
+        <div class="card-desc">Database, deployment, canvas, delegation, environment secrets, and more.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Design Tools</div>
+        <div class="card-desc">Mockup sandbox, design exploration, and canvas-based prototyping workflows.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Integrations</div>
+        <div class="card-desc">Stripe, RevenueCat, external APIs, and Replit-native integration connectors.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Secondary Skills</div>
+        <div class="card-desc">Ad creative, SEO auditing, legal contracts, meal planning, and 30+ more specialized skills.</div>
+      </div>
+    </div>
+    <span class="badge">agent skills repository</span>
+  </div>
+</body>
+</html>
