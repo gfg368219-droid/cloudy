@@ -139,6 +139,41 @@
     .toast-item.success { border-color: var(--success); color: var(--success); }
     .toast-item.error { border-color: var(--danger); color: var(--danger); }
     @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* ── EDITOR ── */
+    #page-editor { display: none; flex-direction: column; height: calc(100vh - 56px); margin: 0; max-width: 100%; padding: 0; }
+    #page-editor.active { display: flex; }
+    .editor-topbar { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; gap: .8rem; flex-wrap: wrap; }
+    .editor-topbar-left { display: flex; align-items: center; gap: .8rem; }
+    .editor-project-name { font-weight: 700; font-size: .95rem; color: #fff; }
+    .editor-file-tab { display: flex; align-items: center; gap: .4rem; padding: .3rem .8rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; font-size: .82rem; color: var(--muted); cursor: pointer; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .editor-file-tab.active { border-color: var(--accent); color: var(--text); }
+    .editor-file-tab .tab-close { margin-left: .3rem; opacity: .5; }
+    .editor-file-tab .tab-close:hover { opacity: 1; }
+    .editor-body { display: flex; flex: 1; overflow: hidden; }
+    .editor-sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+    .editor-sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: .6rem .8rem; border-bottom: 1px solid var(--border); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; flex-shrink: 0; }
+    .editor-sidebar-actions { display: flex; gap: .2rem; }
+    .icon-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem; padding: .1rem .3rem; border-radius: 4px; transition: color .15s, background .15s; }
+    .icon-btn:hover { color: var(--text); background: var(--surface2); }
+    .file-tree { flex: 1; overflow-y: auto; padding: .4rem 0; }
+    .tree-item { display: flex; align-items: center; gap: .4rem; padding: .3rem .6rem .3rem 0; cursor: pointer; font-size: .84rem; color: var(--muted); border-radius: 6px; margin: 1px 4px; position: relative; user-select: none; }
+    .tree-item:hover { background: var(--surface2); color: var(--text); }
+    .tree-item.active-file { background: var(--surface2); color: var(--accent2); }
+    .tree-item .tree-icon { flex-shrink: 0; font-size: .9rem; }
+    .tree-item .tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tree-item .tree-actions { display: none; gap: .1rem; }
+    .tree-item:hover .tree-actions { display: flex; }
+    .tree-actions .icon-btn { font-size: .75rem; padding: .1rem .2rem; }
+    .tree-folder-children { padding-left: 1rem; }
+    .editor-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #0d0f17; }
+    .editor-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: .9rem; gap: .5rem; }
+    .code-editor { flex: 1; width: 100%; background: #0d0f17; color: #e2e8f0; border: none; outline: none; resize: none; font-family: 'Fira Code', 'Cascadia Code', 'Consolas', 'Monaco', monospace; font-size: .88rem; line-height: 1.7; padding: 1rem 1.2rem; tab-size: 2; }
+    .editor-statusbar { display: flex; align-items: center; justify-content: space-between; padding: .25rem 1rem; background: var(--surface); border-top: 1px solid var(--border); font-size: .75rem; color: var(--muted); flex-shrink: 0; }
+    .status-right { display: flex; gap: 1rem; }
+    .editor-sidebar-resize { width: 4px; background: var(--border); cursor: col-resize; flex-shrink: 0; }
+    .editor-sidebar-resize:hover { background: var(--accent); }
+    .unsaved-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-right: .2rem; }
   </style>
 </head>
 <body>
@@ -274,6 +309,53 @@
     </div>
 
   </main>
+
+  <!-- EDITOR (full-height, outside main) -->
+  <div class="page" id="page-editor">
+    <!-- Top bar -->
+    <div class="editor-topbar">
+      <div class="editor-topbar-left">
+        <button class="btn btn-ghost btn-sm" onclick="closeEditor()">← Retour</button>
+        <span class="editor-project-name" id="editor-proj-name"></span>
+      </div>
+      <div id="editor-tabs" style="display:flex;gap:.4rem;flex-wrap:wrap;"></div>
+      <div style="display:flex;gap:.5rem;">
+        <button class="btn btn-ghost btn-sm" onclick="saveCurrentFile()" title="Ctrl+S">💾 Sauvegarder</button>
+      </div>
+    </div>
+    <!-- Body -->
+    <div class="editor-body">
+      <!-- Sidebar -->
+      <div class="editor-sidebar" id="editor-sidebar">
+        <div class="editor-sidebar-header">
+          <span>Fichiers</span>
+          <div class="editor-sidebar-actions">
+            <button class="icon-btn" onclick="promptNewFile()" title="Nouveau fichier">📄+</button>
+            <button class="icon-btn" onclick="promptNewFolder()" title="Nouveau dossier">📁+</button>
+          </div>
+        </div>
+        <div class="file-tree" id="file-tree"></div>
+      </div>
+      <!-- Main editor area -->
+      <div class="editor-main" id="editor-main">
+        <div class="editor-empty" id="editor-empty">
+          <span style="font-size:2rem;">📄</span>
+          <span>Ouvrez ou créez un fichier pour commencer à éditer</span>
+          <button class="btn btn-ghost btn-sm" onclick="promptNewFile()">+ Nouveau fichier</button>
+        </div>
+        <textarea class="code-editor hidden" id="code-editor" spellcheck="false" oninput="onEditorInput()" onkeydown="handleEditorKey(event)"></textarea>
+      </div>
+    </div>
+    <!-- Status bar -->
+    <div class="editor-statusbar">
+      <span id="editor-status-file" style="color:var(--accent2);">Aucun fichier ouvert</span>
+      <div class="status-right">
+        <span id="editor-status-lang">—</span>
+        <span id="editor-status-lines">0 lignes</span>
+        <span id="editor-status-saved" style="color:var(--success);">✓ Sauvegardé</span>
+      </div>
+    </div>
+  </div>
 </div>
 
 <!-- ===== MODALS ===== -->
@@ -343,6 +425,45 @@
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-copy')">Annuler</button>
       <button class="btn btn-primary" onclick="doCopyProject()">Copier</button>
+    </div>
+  </div>
+</div>
+
+<!-- New File Modal -->
+<div class="modal-overlay hidden" id="modal-new-file">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-new-file-title">Nouveau fichier</span>
+      <button class="modal-close" onclick="closeModal('modal-new-file')">×</button>
+    </div>
+    <div class="field">
+      <label id="modal-new-file-label">Nom du fichier</label>
+      <input id="new-file-name" type="text" placeholder="ex: index.html, main.py, README.md" />
+    </div>
+    <input type="hidden" id="new-file-type" value="file" />
+    <input type="hidden" id="new-file-parent" value="" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-new-file')">Annuler</button>
+      <button class="btn btn-primary" onclick="createFileOrFolder()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename File Modal -->
+<div class="modal-overlay hidden" id="modal-rename-file">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-header">
+      <span class="modal-title">Renommer</span>
+      <button class="modal-close" onclick="closeModal('modal-rename-file')">×</button>
+    </div>
+    <div class="field">
+      <label>Nouveau nom</label>
+      <input id="rename-file-name" type="text" />
+    </div>
+    <input type="hidden" id="rename-file-path" value="" />
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rename-file')">Annuler</button>
+      <button class="btn btn-primary" onclick="doRenameFile()">Renommer</button>
     </div>
   </div>
 </div>
@@ -640,6 +761,7 @@ function projectCard(p, isOwner) {
   const depBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Déployer">🚀</button>` : '';
   const visBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleVisibility('${p.id}')" title="Changer visibilité">${p.visibility === 'public' ? '🔓' : '🔒'}</button>` : '';
   const editBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditProjectModal('${p.id}')" title="Modifier">✏️</button>` : '';
+  const editorBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditor('${p.id}')" title="Éditeur de fichiers">🖊️</button>` : '';
   const delBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeleteModal('${p.id}')" title="Supprimer">🗑️</button>` : '';
   const copyBtn = `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCopyModal('${p.id}')" title="Copier">📋</button>`;
   const depTag = p.deployed ? `<span class="tag tag-dep">en ligne</span>` : '';
@@ -653,7 +775,7 @@ function projectCard(p, isOwner) {
     ${tags ? `<div style="margin-top:.5rem;display:flex;gap:.3rem;flex-wrap:wrap;">${tags}</div>` : ''}
     <div class="project-card-footer">
       <span style="font-size:.75rem;color:var(--muted);">par ${esc(p.owner)}</span>
-      <div class="project-card-actions">${copyBtn}${visBtn}${editBtn}${depBtn}${delBtn}</div>
+      <div class="project-card-actions">${copyBtn}${editorBtn}${visBtn}${editBtn}${depBtn}${delBtn}</div>
     </div>
   </div>`;
 }
@@ -667,6 +789,7 @@ function openProjectDetail(id) {
   const tags = (p.tags || []).map(t => `<span style="background:var(--surface2);color:var(--muted);padding:.2rem .6rem;border-radius:6px;font-size:.78rem;">${esc(t)}</span>`).join(' ');
   const depSection = p.deployed ? `<div style="margin-top:1rem;"><p style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem;">URL de déploiement :</p><div class="deploy-url">${esc(p.deployedUrl)}</div></div>` : '';
   const ownerActions = isOwner ? `
+    <button class="btn btn-ghost btn-sm" onclick="openEditor('${id}')">🖊️ Éditeur</button>
     <button class="btn btn-ghost btn-sm" onclick="openEditProjectModal('${id}')">✏️ Modifier</button>
     <button class="btn btn-ghost btn-sm" onclick="toggleVisibility('${id}'); setTimeout(()=>openProjectDetail('${id}'), 100);">${p.visibility === 'public' ? '🔒 Rendre privé' : '🔓 Rendre public'}</button>
     <button class="btn btn-primary btn-sm" onclick="openDeployModal('${id}')">🚀 Déployer</button>
@@ -767,6 +890,381 @@ function toast(msg, type = '') {
 
 // ======================== ESCAPE ========================
 function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ======================== EDITOR ========================
+let editorProjectId = null;
+let editorOpenTabs = []; // [{path, unsaved}]
+let editorActiveTab = null;
+let editorPrevPage = 'dashboard';
+
+function getProjectFiles(projId) {
+  return S.get('files_' + projId) || {};
+}
+function saveProjectFiles(projId, files) {
+  S.set('files_' + projId, files);
+}
+
+function openEditor(projId) {
+  const projects = getProjects();
+  const p = projects.find(x => x.id === projId);
+  if (!p) return;
+  editorProjectId = projId;
+  editorOpenTabs = [];
+  editorActiveTab = null;
+  document.getElementById('editor-proj-name').textContent = '☁️ ' + p.name;
+  // Seed default files if empty
+  const files = getProjectFiles(projId);
+  if (Object.keys(files).length === 0) {
+    files['README.md'] = { type: 'file', content: '# ' + p.name + '\n\n' + (p.desc || 'Mon projet Cloudy.') + '\n' };
+    if ((p.tags || []).some(t => /react|vue|angular|html|css|js|ts/i.test(t))) {
+      files['index.html'] = { type: 'file', content: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8" />\n  <title>' + p.name + '</title>\n</head>\n<body>\n  <h1>Hello from ' + p.name + ' !</h1>\n</body>\n</html>\n' };
+    }
+    if ((p.tags || []).some(t => /python/i.test(t))) {
+      files['main.py'] = { type: 'file', content: '# ' + p.name + '\nprint("Hello from ' + p.name + '")\n' };
+    }
+    if ((p.tags || []).some(t => /node|js|ts/i.test(t))) {
+      files['index.js'] = { type: 'file', content: '// ' + p.name + '\nconsole.log("Hello from ' + p.name + '");\n' };
+    }
+    saveProjectFiles(projId, files);
+  }
+  // Switch to editor page
+  editorPrevPage = document.querySelector('.page.active')?.id?.replace('page-', '') || 'dashboard';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('page-editor').classList.add('active');
+  renderFileTree();
+  renderEditorTabs();
+  updateEditorStatus();
+}
+
+function closeEditor() {
+  saveCurrentFile();
+  navigate(editorPrevPage === 'editor' ? 'dashboard' : editorPrevPage);
+}
+
+function getFileIcon(name, type) {
+  if (type === 'folder') return '📁';
+  const ext = name.split('.').pop().toLowerCase();
+  const icons = { html:'🌐', css:'🎨', js:'📜', ts:'📘', jsx:'⚛️', tsx:'⚛️', py:'🐍', json:'📋', md:'📝', txt:'📄', sh:'⚙️', yml:'⚙️', yaml:'⚙️', env:'🔒', gitignore:'👁️', sql:'🗃️', rs:'🦀', go:'🐹', java:'☕', php:'🐘', rb:'💎', cpp:'⚡', c:'⚡', cs:'🔷', swift:'🍎' };
+  return icons[ext] || '📄';
+}
+
+function getLang(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const langs = { html:'HTML', css:'CSS', js:'JavaScript', ts:'TypeScript', jsx:'JSX', tsx:'TSX', py:'Python', json:'JSON', md:'Markdown', txt:'Texte', sh:'Shell', yml:'YAML', yaml:'YAML', sql:'SQL', rs:'Rust', go:'Go', java:'Java', php:'PHP', rb:'Ruby', cpp:'C++', c:'C', cs:'C#' };
+  return langs[ext] || ext.toUpperCase() || '—';
+}
+
+function renderFileTree() {
+  const files = getProjectFiles(editorProjectId);
+  const treeEl = document.getElementById('file-tree');
+  // Build tree structure
+  const tree = buildTree(files);
+  treeEl.innerHTML = renderTreeNodes(tree, '');
+}
+
+function buildTree(files) {
+  const tree = {};
+  Object.keys(files).sort().forEach(path => {
+    const parts = path.split('/');
+    let node = tree;
+    parts.forEach((part, i) => {
+      if (i === parts.length - 1) {
+        node[part] = { __file: true, path };
+      } else {
+        if (!node[part]) node[part] = { __folder: true, children: {}, path: parts.slice(0, i+1).join('/') };
+        node = node[part].children;
+      }
+    });
+  });
+  return tree;
+}
+
+function renderTreeNodes(node, indent) {
+  let html = '';
+  const entries = Object.entries(node).sort(([a,av],[b,bv]) => {
+    const af = av.__folder ? 0 : 1, bf = bv.__folder ? 0 : 1;
+    if (af !== bf) return af - bf;
+    return a.localeCompare(b);
+  });
+  for (const [name, val] of entries) {
+    if (val.__folder) {
+      const isOpen = S.get('folder_open_' + editorProjectId + '_' + val.path) !== false;
+      html += `<div>
+        <div class="tree-item" style="padding-left:${indent ? indent + 'rem' : '.4rem'};" onclick="toggleFolder('${val.path}')">
+          <span class="tree-icon">${isOpen ? '📂' : '📁'}</span>
+          <span class="tree-name">${esc(name)}</span>
+          <div class="tree-actions" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="promptNewFileIn('${val.path}')" title="Nouveau fichier ici">📄+</button>
+            <button class="icon-btn" onclick="promptDeleteFile('${val.path}', true)" title="Supprimer">🗑️</button>
+          </div>
+        </div>
+        <div id="folder-${val.path.replace(/\//g,'_')}" ${isOpen ? '' : 'class="hidden"'}>
+          ${renderTreeNodes(val.children, (indent ? parseFloat(indent) : 0) + 1)}
+        </div>
+      </div>`;
+    } else {
+      const isActive = editorActiveTab === val.path;
+      const tab = editorOpenTabs.find(t => t.path === val.path);
+      const unsaved = tab?.unsaved ? '<span class="unsaved-dot"></span>' : '';
+      html += `<div class="tree-item ${isActive ? 'active-file' : ''}" style="padding-left:${indent ? indent + 'rem' : '.4rem'};" onclick="openFile('${val.path}')">
+        <span class="tree-icon">${getFileIcon(name, 'file')}</span>
+        ${unsaved}<span class="tree-name">${esc(name)}</span>
+        <div class="tree-actions" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="promptRenameFile('${val.path}')" title="Renommer">✏️</button>
+          <button class="icon-btn" onclick="promptDeleteFile('${val.path}', false)" title="Supprimer">🗑️</button>
+        </div>
+      </div>`;
+    }
+  }
+  return html;
+}
+
+function toggleFolder(path) {
+  const key = 'folder_open_' + editorProjectId + '_' + path;
+  const current = S.get(key) !== false;
+  S.set(key, !current);
+  renderFileTree();
+}
+
+function openFile(path) {
+  saveCurrentFile();
+  if (!editorOpenTabs.find(t => t.path === path)) {
+    editorOpenTabs.push({ path, unsaved: false });
+    if (editorOpenTabs.length > 8) editorOpenTabs.shift();
+  }
+  editorActiveTab = path;
+  const files = getProjectFiles(editorProjectId);
+  const content = files[path]?.content ?? '';
+  const codeEl = document.getElementById('code-editor');
+  const emptyEl = document.getElementById('editor-empty');
+  codeEl.value = content;
+  codeEl.classList.remove('hidden');
+  emptyEl.classList.add('hidden');
+  renderFileTree();
+  renderEditorTabs();
+  updateEditorStatus();
+  codeEl.focus();
+}
+
+function closeTab(path, e) {
+  e?.stopPropagation();
+  const tab = editorOpenTabs.find(t => t.path === path);
+  if (tab?.unsaved) { if (!confirm('Fermer sans sauvegarder ?')) return; }
+  editorOpenTabs = editorOpenTabs.filter(t => t.path !== path);
+  if (editorActiveTab === path) {
+    editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
+    if (editorActiveTab) openFile(editorActiveTab);
+    else {
+      document.getElementById('code-editor').classList.add('hidden');
+      document.getElementById('editor-empty').classList.remove('hidden');
+    }
+  }
+  renderEditorTabs();
+  renderFileTree();
+  updateEditorStatus();
+}
+
+function renderEditorTabs() {
+  const tabsEl = document.getElementById('editor-tabs');
+  if (editorOpenTabs.length === 0) { tabsEl.innerHTML = ''; return; }
+  tabsEl.innerHTML = editorOpenTabs.map(t => {
+    const name = t.path.split('/').pop();
+    const active = t.path === editorActiveTab;
+    const dot = t.unsaved ? '<span class="unsaved-dot"></span>' : '';
+    return `<div class="editor-file-tab ${active ? 'active' : ''}" onclick="openFile('${t.path}')">
+      ${dot}${esc(name)}<span class="tab-close" onclick="closeTab('${t.path}', event)">×</span>
+    </div>`;
+  }).join('');
+}
+
+function onEditorInput() {
+  if (!editorActiveTab) return;
+  const tab = editorOpenTabs.find(t => t.path === editorActiveTab);
+  if (tab) tab.unsaved = true;
+  const lines = document.getElementById('code-editor').value.split('\n').length;
+  document.getElementById('editor-status-lines').textContent = lines + ' ligne' + (lines > 1 ? 's' : '');
+  document.getElementById('editor-status-saved').textContent = '● Modifié';
+  document.getElementById('editor-status-saved').style.color = 'var(--warn)';
+  renderEditorTabs();
+  renderFileTree();
+}
+
+function saveCurrentFile() {
+  if (!editorActiveTab || !editorProjectId) return;
+  const content = document.getElementById('code-editor').value;
+  const files = getProjectFiles(editorProjectId);
+  if (files[editorActiveTab]) {
+    files[editorActiveTab].content = content;
+    saveProjectFiles(editorProjectId, files);
+    const tab = editorOpenTabs.find(t => t.path === editorActiveTab);
+    if (tab) tab.unsaved = false;
+    document.getElementById('editor-status-saved').textContent = '✓ Sauvegardé';
+    document.getElementById('editor-status-saved').style.color = 'var(--success)';
+    renderEditorTabs();
+    renderFileTree();
+    toast('Fichier sauvegardé.', 'success');
+  }
+}
+
+function updateEditorStatus() {
+  if (!editorActiveTab) {
+    document.getElementById('editor-status-file').textContent = 'Aucun fichier ouvert';
+    document.getElementById('editor-status-lang').textContent = '—';
+    document.getElementById('editor-status-lines').textContent = '0 lignes';
+    document.getElementById('editor-status-saved').textContent = '';
+    return;
+  }
+  const name = editorActiveTab.split('/').pop();
+  document.getElementById('editor-status-file').textContent = editorActiveTab;
+  document.getElementById('editor-status-lang').textContent = getLang(name);
+  const lines = document.getElementById('code-editor').value.split('\n').length;
+  document.getElementById('editor-status-lines').textContent = lines + ' ligne' + (lines > 1 ? 's' : '');
+  document.getElementById('editor-status-saved').textContent = '✓ Sauvegardé';
+  document.getElementById('editor-status-saved').style.color = 'var(--success)';
+}
+
+function handleEditorKey(e) {
+  // Ctrl+S / Cmd+S → save
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveCurrentFile(); return; }
+  // Tab → insert spaces
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const el = e.target;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.slice(0, start) + '  ' + el.value.slice(end);
+    el.selectionStart = el.selectionEnd = start + 2;
+    onEditorInput();
+  }
+}
+
+// ── New file / folder ──
+function promptNewFile() { promptNewFileIn(''); }
+function promptNewFileIn(parentPath) {
+  document.getElementById('modal-new-file-title').textContent = 'Nouveau fichier';
+  document.getElementById('modal-new-file-label').textContent = 'Nom du fichier';
+  document.getElementById('new-file-name').value = '';
+  document.getElementById('new-file-name').placeholder = 'ex: index.html, main.py';
+  document.getElementById('new-file-type').value = 'file';
+  document.getElementById('new-file-parent').value = parentPath;
+  openModal('modal-new-file');
+  setTimeout(() => document.getElementById('new-file-name').focus(), 100);
+}
+function promptNewFolder() {
+  document.getElementById('modal-new-file-title').textContent = 'Nouveau dossier';
+  document.getElementById('modal-new-file-label').textContent = 'Nom du dossier';
+  document.getElementById('new-file-name').value = '';
+  document.getElementById('new-file-name').placeholder = 'ex: src, components, utils';
+  document.getElementById('new-file-type').value = 'folder';
+  document.getElementById('new-file-parent').value = '';
+  openModal('modal-new-file');
+  setTimeout(() => document.getElementById('new-file-name').focus(), 100);
+}
+
+function createFileOrFolder() {
+  const name = document.getElementById('new-file-name').value.trim();
+  const type = document.getElementById('new-file-type').value;
+  const parent = document.getElementById('new-file-parent').value;
+  if (!name || name.includes('/') || name.includes('\\')) { toast('Nom invalide.', 'error'); return; }
+  const fullPath = parent ? parent + '/' + name : name;
+  const files = getProjectFiles(editorProjectId);
+  if (type === 'folder') {
+    // Create a placeholder .gitkeep inside folder
+    const keepPath = fullPath + '/.gitkeep';
+    if (!files[keepPath]) { files[keepPath] = { type: 'file', content: '' }; }
+    saveProjectFiles(editorProjectId, files);
+    closeModal('modal-new-file');
+    renderFileTree();
+    toast('Dossier créé : ' + fullPath, 'success');
+  } else {
+    if (files[fullPath]) { toast('Un fichier avec ce nom existe déjà.', 'error'); return; }
+    files[fullPath] = { type: 'file', content: defaultContent(name) };
+    saveProjectFiles(editorProjectId, files);
+    closeModal('modal-new-file');
+    renderFileTree();
+    openFile(fullPath);
+    toast('Fichier créé : ' + fullPath, 'success');
+  }
+}
+
+function defaultContent(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  if (ext === 'html') return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8" />\n  <title>Page</title>\n</head>\n<body>\n  \n</body>\n</html>\n';
+  if (ext === 'css') return '/* Styles */\nbody {\n  margin: 0;\n  font-family: sans-serif;\n}\n';
+  if (ext === 'js') return '// Script\n\n';
+  if (ext === 'ts') return '// TypeScript\n\n';
+  if (ext === 'py') return '# Script Python\n\n';
+  if (ext === 'json') return '{\n  \n}\n';
+  if (ext === 'md') return '# ' + name.replace(/\.md$/, '') + '\n\n';
+  if (ext === 'sh') return '#!/bin/bash\n\n';
+  return '';
+}
+
+// ── Rename ──
+function promptRenameFile(path) {
+  const name = path.split('/').pop();
+  document.getElementById('rename-file-name').value = name;
+  document.getElementById('rename-file-path').value = path;
+  openModal('modal-rename-file');
+  setTimeout(() => document.getElementById('rename-file-name').focus(), 100);
+}
+
+function doRenameFile() {
+  const oldPath = document.getElementById('rename-file-path').value;
+  const newName = document.getElementById('rename-file-name').value.trim();
+  if (!newName || newName.includes('/')) { toast('Nom invalide.', 'error'); return; }
+  const parts = oldPath.split('/');
+  parts[parts.length - 1] = newName;
+  const newPath = parts.join('/');
+  const files = getProjectFiles(editorProjectId);
+  if (files[newPath]) { toast('Un fichier avec ce nom existe déjà.', 'error'); return; }
+  files[newPath] = files[oldPath];
+  delete files[oldPath];
+  // Update open tabs
+  editorOpenTabs = editorOpenTabs.map(t => t.path === oldPath ? { ...t, path: newPath } : t);
+  if (editorActiveTab === oldPath) editorActiveTab = newPath;
+  saveProjectFiles(editorProjectId, files);
+  closeModal('modal-rename-file');
+  renderFileTree();
+  renderEditorTabs();
+  updateEditorStatus();
+  toast('Renommé en ' + newName, 'success');
+}
+
+// ── Delete file / folder ──
+function promptDeleteFile(path, isFolder) {
+  if (!confirm('Supprimer ' + (isFolder ? 'le dossier' : 'le fichier') + ' "' + path + '" ?')) return;
+  const files = getProjectFiles(editorProjectId);
+  if (isFolder) {
+    Object.keys(files).forEach(k => { if (k === path || k.startsWith(path + '/')) delete files[k]; });
+    editorOpenTabs = editorOpenTabs.filter(t => !t.path.startsWith(path + '/') && t.path !== path);
+    if (editorActiveTab?.startsWith(path + '/') || editorActiveTab === path) {
+      editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
+    }
+  } else {
+    delete files[path];
+    editorOpenTabs = editorOpenTabs.filter(t => t.path !== path);
+    if (editorActiveTab === path) editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
+  }
+  saveProjectFiles(editorProjectId, files);
+  if (editorActiveTab) openFile(editorActiveTab);
+  else {
+    document.getElementById('code-editor').classList.add('hidden');
+    document.getElementById('editor-empty').classList.remove('hidden');
+    updateEditorStatus();
+  }
+  renderFileTree();
+  renderEditorTabs();
+  toast('Supprimé.', 'success');
+}
+
+// Add Ctrl+S globally in editor
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's' && document.getElementById('page-editor').classList.contains('active')) {
+    e.preventDefault();
+    saveCurrentFile();
+  }
+});
 </script>
 </body>
 </html>
