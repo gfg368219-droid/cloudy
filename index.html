@@ -1,191 +1,189 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloudy</title>
-  <style>
-    :root {
-      --bg: #0d0f17;
-      --surface: #161927;
-      --surface2: #1e2235;
-      --border: #2a2f45;
-      --accent: #6366f1;
-      --accent2: #818cf8;
-      --danger: #ef4444;
-      --success: #22c55e;
-      --warn: #f59e0b;
-      --text: #e2e8f0;
-      --muted: #64748b;
-      --radius: 10px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-    /* ── UTILS ── */
-    .hidden { display: none !important; }
-    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: var(--radius); border: none; cursor: pointer; font-size: .9rem; font-weight: 500; transition: opacity .15s, transform .1s; }
-    .btn:hover { opacity: .85; }
-    .btn:active { transform: scale(.97); }
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-    .btn-ghost:hover { color: var(--text); border-color: var(--accent); opacity:1; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: .3rem .7rem; font-size: .8rem; }
-    input, textarea, select { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); padding: .55rem .8rem; font-size: .9rem; width: 100%; outline: none; transition: border-color .2s; }
-    input:focus, textarea:focus, select:focus { border-color: var(--accent); }
-    label { font-size: .85rem; color: var(--muted); margin-bottom: .3rem; display: block; }
-    .field { margin-bottom: 1rem; }
-    .tag { display: inline-block; padding: .15rem .5rem; border-radius: 20px; font-size: .7rem; font-weight: 600; }
-    .tag-pub { background: #14532d; color: #86efac; }
-    .tag-priv { background: #3b1f6e; color: #c4b5fd; }
-    .tag-dep { background: #164e63; color: #67e8f9; }
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cloudy</title>
+<style>
+:root{--bg:#0d0f17;--surface:#161927;--surface2:#1e2235;--border:#2a2f45;--accent:#6366f1;--accent2:#818cf8;--danger:#ef4444;--success:#22c55e;--warn:#f59e0b;--text:#e2e8f0;--muted:#64748b;--r:10px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.hidden{display:none!important;}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem;border-radius:var(--r);border:none;cursor:pointer;font-size:.9rem;font-weight:500;transition:opacity .15s,transform .1s;}
+.btn:hover{opacity:.85;}.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--accent);opacity:1;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-sm{padding:.3rem .7rem;font-size:.8rem;}
+.btn-discord{background:#5865F2;color:#fff;}
+.btn-discord:hover{background:#4752c4;opacity:1;}
+input,textarea,select{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);color:var(--text);padding:.55rem .8rem;font-size:.9rem;width:100%;outline:none;transition:border-color .2s;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);}
+label{font-size:.85rem;color:var(--muted);margin-bottom:.3rem;display:block;}
+.field{margin-bottom:1rem;}
+.tag{display:inline-block;padding:.15rem .5rem;border-radius:20px;font-size:.7rem;font-weight:600;}
+.tag-pub{background:#14532d;color:#86efac;}.tag-priv{background:#3b1f6e;color:#c4b5fd;}.tag-dep{background:#164e63;color:#67e8f9;}
+.tag-owner{background:#78350f;color:#fcd34d;}.tag-premium{background:#4a044e;color:#e879f9;}
 
-    /* ── AUTH ── */
-    #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 420px; }
-    .auth-logo { text-align: center; margin-bottom: 1.8rem; }
-    .auth-logo .cloud { font-size: 2.5rem; }
-    .auth-logo h1 { font-size: 1.8rem; font-weight: 800; color: #fff; }
-    .auth-logo p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
-    .auth-err { color: var(--danger); font-size: .82rem; margin-top: .5rem; min-height: 1rem; }
-    .discord-badge { display: flex; align-items: center; gap: .7rem; background: #5865F2; border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1.2rem; }
-    .discord-badge img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); }
-    .discord-badge-info { flex: 1; }
-    .discord-badge-name { font-weight: 700; color: #fff; font-size: .95rem; }
-    .discord-badge-sub { font-size: .78rem; color: rgba(255,255,255,.7); margin-top: .1rem; }
-    .discord-logo { width: 20px; height: 20px; vertical-align: middle; margin-right: .4rem; }
-    .auth-step { animation: fadeIn .2s ease; }
-    .not-member-box { background: #3b1a1a; border: 1px solid var(--danger); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
-    .not-member-box p { font-size: .88rem; color: #fca5a5; margin-bottom: .8rem; line-height: 1.5; }
-    .btn-discord { background: #5865F2; color: #fff; }
-    .btn-discord:hover { background: #4752c4; opacity: 1; }
-    .code-inputs { display: flex; gap: .5rem; justify-content: center; margin: 1rem 0; }
-    .code-inputs input { width: 44px; height: 54px; text-align: center; font-size: 1.4rem; font-weight: 700; border-radius: 8px; padding: 0; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* AUTH */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2.5rem;width:100%;max-width:420px;}
+.auth-logo{text-align:center;margin-bottom:1.8rem;}
+.auth-logo h1{font-size:1.8rem;font-weight:800;color:#fff;}
+.auth-logo p{color:var(--muted);font-size:.85rem;margin-top:.2rem;}
+.auth-err{color:var(--danger);font-size:.82rem;margin-top:.5rem;min-height:1rem;}
+.discord-badge{display:flex;align-items:center;gap:.7rem;background:#5865F2;border-radius:12px;padding:.9rem 1rem;margin-bottom:1.2rem;}
+.discord-badge img{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.3);}
+.discord-badge-name{font-weight:700;color:#fff;font-size:.95rem;}
+.discord-badge-sub{font-size:.78rem;color:rgba(255,255,255,.7);margin-top:.1rem;}
+.not-member-box{background:#3b1a1a;border:1px solid var(--danger);border-radius:12px;padding:1.2rem;margin-bottom:1rem;}
+.not-member-box p{font-size:.88rem;color:#fca5a5;margin-bottom:.8rem;line-height:1.5;}
+.code-inputs{display:flex;gap:.5rem;justify-content:center;margin:1rem 0;}
+.code-inputs input{width:44px;height:54px;text-align:center;font-size:1.4rem;font-weight:700;border-radius:8px;padding:0;}
+.auth-step{animation:fadeIn .2s ease;}
 
-    /* ── LAYOUT ── */
-    #app { display: none; }
-    nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 1.5rem; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-    .nav-left { display: flex; align-items: center; gap: 1.5rem; }
-    .nav-logo { font-size: 1.2rem; font-weight: 800; color: #fff; cursor: pointer; display: flex; align-items: center; gap: .4rem; }
-    .nav-links { display: flex; gap: .5rem; }
-    .nav-link { padding: .4rem .8rem; border-radius: 8px; font-size: .85rem; color: var(--muted); cursor: pointer; border: none; background: transparent; transition: all .2s; }
-    .nav-link:hover, .nav-link.active { color: var(--text); background: var(--surface2); }
-    .nav-right { display: flex; align-items: center; gap: .8rem; }
-    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; cursor: pointer; }
-    main { padding: 2rem 1.5rem; max-width: 1100px; margin: 0 auto; }
+/* LAYOUT */
+#app{display:none;}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav-left{display:flex;align-items:center;gap:1.5rem;}
+.nav-logo{font-size:1.15rem;font-weight:800;color:#fff;cursor:pointer;display:flex;align-items:center;gap:.5rem;}
+.nav-links{display:flex;gap:.3rem;}
+.nav-link{padding:.4rem .8rem;border-radius:8px;font-size:.85rem;color:var(--muted);cursor:pointer;border:none;background:transparent;transition:all .2s;display:flex;align-items:center;gap:.4rem;}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--surface2);}
+.nav-right{display:flex;align-items:center;gap:.8rem;}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;cursor:pointer;overflow:hidden;}
+.avatar img{width:100%;height:100%;object-fit:cover;}
+main{padding:2rem 1.5rem;max-width:1100px;margin:0 auto;}
 
-    /* ── PAGES ── */
-    .page { display: none; }
-    .page.active { display: block; }
-    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: .8rem; }
-    .page-title { font-size: 1.4rem; font-weight: 700; }
-    .welcome-banner { background: linear-gradient(135deg, #312e81 0%, #4c1d95 100%); border-radius: 14px; padding: 1.8rem 2rem; margin-bottom: 2rem; }
-    .welcome-banner h2 { font-size: 1.6rem; font-weight: 800; color: #fff; letter-spacing: .02em; }
-    .welcome-banner p { color: #c4b5fd; margin-top: .3rem; font-size: .9rem; }
+/* PAGES */
+.page{display:none;}.page.active{display:block;}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:.8rem;}
+.page-title{font-size:1.4rem;font-weight:700;}
+.welcome-banner{background:linear-gradient(135deg,#312e81 0%,#4c1d95 100%);border-radius:14px;padding:1.8rem 2rem;margin-bottom:2rem;}
+.welcome-banner h2{font-size:1.6rem;font-weight:800;color:#fff;letter-spacing:.02em;}
+.welcome-banner p{color:#c4b5fd;margin-top:.3rem;font-size:.9rem;}
 
-    /* ── PROJECT CARDS ── */
-    .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; cursor: pointer; transition: border-color .2s, transform .15s; position: relative; }
-    .project-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-    .project-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
-    .project-card-title { font-weight: 600; font-size: 1rem; color: #fff; }
-    .project-card-desc { font-size: .82rem; color: var(--muted); line-height: 1.5; min-height: 2.5rem; }
-    .project-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: .9rem; }
-    .project-card-actions { display: flex; gap: .4rem; }
-    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
-    .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; }
-    .empty-state h3 { font-size: 1.1rem; color: var(--text); margin-bottom: .5rem; }
+/* PROJECT CARDS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.project-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.2rem;cursor:pointer;transition:border-color .2s,transform .15s;position:relative;}
+.project-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.project-card-title{font-weight:600;font-size:1rem;color:#fff;}
+.project-card-desc{font-size:.82rem;color:var(--muted);line-height:1.5;min-height:2.5rem;margin:.5rem 0;}
+.project-card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.9rem;}
+.project-card-actions{display:flex;gap:.3rem;}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);grid-column:1/-1;}
+.empty-state svg{margin-bottom:1rem;opacity:.4;}
+.empty-state h3{font-size:1.1rem;color:var(--text);margin-bottom:.5rem;}
 
-    /* ── DISCOVER ── */
-    .search-bar { display: flex; gap: .6rem; margin-bottom: 1.5rem; }
-    .search-bar input { flex: 1; }
+/* DISCOVER */
+.search-bar{display:flex;gap:.6rem;margin-bottom:1.5rem;}
+.search-bar input{flex:1;}
 
-    /* ── MODAL ── */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
-    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
-    .modal-title { font-size: 1.1rem; font-weight: 700; }
-    .modal-close { background: none; border: none; color: var(--muted); font-size: 1.3rem; cursor: pointer; }
-    .modal-footer { display: flex; gap: .6rem; justify-content: flex-end; margin-top: 1.5rem; }
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;}
+.modal-title{font-size:1.1rem;font-weight:700;display:flex;align-items:center;gap:.5rem;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;}
+.modal-footer{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1.5rem;}
 
-    /* ── PROFILE ── */
-    .profile-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; max-width: 500px; }
-    .profile-avatar-big { width: 70px; height: 70px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem; }
-    .profile-info { margin-bottom: 1.5rem; }
-    .profile-info h2 { font-size: 1.3rem; font-weight: 700; }
-    .profile-info .profile-link { font-size: .85rem; color: var(--accent2); margin-top: .2rem; }
-    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: .7rem 0; border-bottom: 1px solid var(--border); }
-    .toggle-label { font-size: .9rem; }
-    .toggle { position: relative; width: 42px; height: 24px; }
-    .toggle input { opacity: 0; width: 0; height: 0; }
-    .toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 24px; cursor: pointer; transition: background .2s; }
-    .toggle-slider:before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: transform .2s; }
-    .toggle input:checked + .toggle-slider { background: var(--accent); }
-    .toggle input:checked + .toggle-slider:before { transform: translateX(18px); }
+/* PROJECT DETAIL – TABS */
+#page-project{padding:0;}
+.proj-header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.5rem 2rem;}
+.proj-header-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:.8rem;}
+.proj-header-name{font-size:1.5rem;font-weight:800;color:#fff;}
+.proj-header-badges{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.4rem;}
+.proj-header-actions{display:flex;gap:.5rem;flex-wrap:wrap;}
+.proj-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 2rem;background:var(--surface);}
+.proj-tab{padding:.7rem 1.1rem;font-size:.88rem;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:.4rem;transition:color .15s;}
+.proj-tab:hover{color:var(--text);}
+.proj-tab.active{color:var(--accent2);border-bottom-color:var(--accent);}
+.proj-tab-content{display:none;padding:2rem;max-width:900px;}.proj-tab-content.active{display:block;}
 
-    /* ── DEPLOYMENT ── */
-    .deploy-steps { display: flex; flex-direction: column; gap: .6rem; margin: 1rem 0; }
-    .deploy-step { display: flex; align-items: center; gap: .8rem; padding: .7rem 1rem; background: var(--surface2); border-radius: 8px; font-size: .88rem; }
-    .step-icon { font-size: 1.1rem; }
-    .step-done { color: var(--success); }
-    .step-active { color: var(--warn); }
-    .step-pending { color: var(--muted); }
-    .deploy-url { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: .7rem 1rem; font-family: monospace; font-size: .85rem; color: var(--accent2); margin-top: .8rem; word-break: break-all; }
+/* VARIABLES */
+.var-table{width:100%;border-collapse:collapse;font-size:.88rem;}
+.var-table th{text-align:left;padding:.5rem .8rem;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);}
+.var-table td{padding:.5rem .8rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+.var-table tr:last-child td{border-bottom:none;}
+.var-key{font-family:monospace;color:var(--accent2);}
+.var-val{font-family:monospace;color:var(--text);}
+.var-val-hidden{color:var(--muted);letter-spacing:.1em;}
+.var-add-row{display:flex;gap:.5rem;margin-top:1rem;}
+.var-add-row input{flex:1;}
 
-    /* ── PROJECT DETAIL ── */
-    .project-detail { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; }
-    .project-detail-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
-    .project-detail-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
-    .info-row { display: flex; gap: .5rem; align-items: center; margin-top: .4rem; flex-wrap: wrap; }
+/* LOGS */
+.log-entry{display:flex;gap:.8rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+.log-entry:last-child{border-bottom:none;}
+.log-icon{flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface2);}
+.log-time{color:var(--muted);font-size:.75rem;flex-shrink:0;margin-top:.15rem;}
+.log-msg{flex:1;line-height:1.5;}
 
-    /* ── GITHUB ── */
-    .github-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 2rem; max-width: 500px; }
-    .github-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: .5rem; }
-    .github-card p { color: var(--muted); font-size: .88rem; margin-bottom: 1.2rem; }
+/* SETTINGS */
+.settings-section{margin-bottom:2rem;}
+.settings-section h3{font-size:.85rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1rem;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:.8rem 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-label{font-size:.9rem;}
+.settings-row-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem;}
+.danger-zone{border:1px solid var(--danger);border-radius:10px;padding:1rem 1.2rem;}
 
-    /* ── TOAST ── */
-    #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 999; display: flex; flex-direction: column; gap: .5rem; }
-    .toast-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: .7rem 1.1rem; font-size: .88rem; animation: slideIn .2s ease; box-shadow: 0 4px 20px rgba(0,0,0,.4); }
-    .toast-item.success { border-color: var(--success); color: var(--success); }
-    .toast-item.error { border-color: var(--danger); color: var(--danger); }
-    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+/* PREMIUM */
+.premium-gate{background:var(--surface2);border:1px dashed var(--border);border-radius:10px;padding:1.5rem;text-align:center;color:var(--muted);}
+.premium-gate svg{margin-bottom:.6rem;opacity:.5;}
 
-    /* ── EDITOR ── */
-    #page-editor { display: none; flex-direction: column; height: calc(100vh - 56px); margin: 0; max-width: 100%; padding: 0; }
-    #page-editor.active { display: flex; }
-    .editor-topbar { display: flex; align-items: center; justify-content: space-between; padding: .5rem 1rem; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; gap: .8rem; flex-wrap: wrap; }
-    .editor-topbar-left { display: flex; align-items: center; gap: .8rem; }
-    .editor-project-name { font-weight: 700; font-size: .95rem; color: #fff; }
-    .editor-file-tab { display: flex; align-items: center; gap: .4rem; padding: .3rem .8rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; font-size: .82rem; color: var(--muted); cursor: pointer; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .editor-file-tab.active { border-color: var(--accent); color: var(--text); }
-    .editor-file-tab .tab-close { margin-left: .3rem; opacity: .5; }
-    .editor-file-tab .tab-close:hover { opacity: 1; }
-    .editor-body { display: flex; flex: 1; overflow: hidden; }
-    .editor-sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
-    .editor-sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: .6rem .8rem; border-bottom: 1px solid var(--border); font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; flex-shrink: 0; }
-    .editor-sidebar-actions { display: flex; gap: .2rem; }
-    .icon-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem; padding: .1rem .3rem; border-radius: 4px; transition: color .15s, background .15s; }
-    .icon-btn:hover { color: var(--text); background: var(--surface2); }
-    .file-tree { flex: 1; overflow-y: auto; padding: .4rem 0; }
-    .tree-item { display: flex; align-items: center; gap: .4rem; padding: .3rem .6rem .3rem 0; cursor: pointer; font-size: .84rem; color: var(--muted); border-radius: 6px; margin: 1px 4px; position: relative; user-select: none; }
-    .tree-item:hover { background: var(--surface2); color: var(--text); }
-    .tree-item.active-file { background: var(--surface2); color: var(--accent2); }
-    .tree-item .tree-icon { flex-shrink: 0; font-size: .9rem; }
-    .tree-item .tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tree-item .tree-actions { display: none; gap: .1rem; }
-    .tree-item:hover .tree-actions { display: flex; }
-    .tree-actions .icon-btn { font-size: .75rem; padding: .1rem .2rem; }
-    .tree-folder-children { padding-left: 1rem; }
-    .editor-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #0d0f17; }
-    .editor-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: .9rem; gap: .5rem; }
-    .code-editor { flex: 1; width: 100%; background: #0d0f17; color: #e2e8f0; border: none; outline: none; resize: none; font-family: 'Fira Code', 'Cascadia Code', 'Consolas', 'Monaco', monospace; font-size: .88rem; line-height: 1.7; padding: 1rem 1.2rem; tab-size: 2; }
-    .editor-statusbar { display: flex; align-items: center; justify-content: space-between; padding: .25rem 1rem; background: var(--surface); border-top: 1px solid var(--border); font-size: .75rem; color: var(--muted); flex-shrink: 0; }
-    .status-right { display: flex; gap: 1rem; }
-    .editor-sidebar-resize { width: 4px; background: var(--border); cursor: col-resize; flex-shrink: 0; }
-    .editor-sidebar-resize:hover { background: var(--accent); }
-    .unsaved-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); margin-right: .2rem; }
-  </style>
+/* PROFILE */
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:500px;}
+.profile-avatar-big{width:70px;height:70px;border-radius:50%;overflow:hidden;margin-bottom:1rem;}
+.profile-avatar-big img{width:100%;height:100%;object-fit:cover;}
+.profile-avatar-init{width:70px;height:70px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:700;margin-bottom:1rem;}
+
+/* GITHUB */
+.github-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:520px;}
+
+/* DEPLOY */
+.deploy-steps{display:flex;flex-direction:column;gap:.6rem;margin:1rem 0;}
+.deploy-step{display:flex;align-items:center;gap:.8rem;padding:.7rem 1rem;background:var(--surface2);border-radius:8px;font-size:.88rem;}
+.step-done{color:var(--success);}.step-active{color:var(--warn);}.step-pending{color:var(--muted);}
+.deploy-url{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;font-family:monospace;font-size:.85rem;color:var(--accent2);margin-top:.8rem;word-break:break-all;}
+
+/* EDITOR */
+#page-editor{display:none;flex-direction:column;height:calc(100vh - 56px);margin:0;max-width:100%;padding:0;}
+#page-editor.active{display:flex;}
+.editor-topbar{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;gap:.8rem;flex-wrap:wrap;}
+.editor-topbar-left{display:flex;align-items:center;gap:.8rem;}
+.editor-project-name{font-weight:700;font-size:.95rem;color:#fff;}
+.editor-file-tab{display:flex;align-items:center;gap:.4rem;padding:.3rem .8rem;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:.82rem;color:var(--muted);cursor:pointer;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.editor-file-tab.active{border-color:var(--accent);color:var(--text);}
+.editor-body{display:flex;flex:1;overflow:hidden;}
+.editor-sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+.editor-sidebar-header{display:flex;align-items:center;justify-content:space-between;padding:.6rem .8rem;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;}
+.editor-sidebar-actions{display:flex;gap:.2rem;}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:1rem;padding:.2rem .3rem;border-radius:4px;transition:color .15s,background .15s;display:inline-flex;align-items:center;}
+.icon-btn:hover{color:var(--text);background:var(--surface2);}
+.file-tree{flex:1;overflow-y:auto;padding:.4rem 0;}
+.tree-item{display:flex;align-items:center;gap:.4rem;padding:.3rem .6rem .3rem 0;cursor:pointer;font-size:.84rem;color:var(--muted);border-radius:6px;margin:1px 4px;position:relative;user-select:none;}
+.tree-item:hover{background:var(--surface2);color:var(--text);}
+.tree-item.active-file{background:var(--surface2);color:var(--accent2);}
+.tree-item .tree-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tree-item .tree-actions{display:none;gap:.1rem;}
+.tree-item:hover .tree-actions{display:flex;}
+.editor-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:#0d0f17;}
+.editor-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:.9rem;gap:.5rem;}
+.code-editor{flex:1;width:100%;background:#0d0f17;color:#e2e8f0;border:none;outline:none;resize:none;font-family:'Fira Code','Cascadia Code','Consolas','Monaco',monospace;font-size:.88rem;line-height:1.7;padding:1rem 1.2rem;tab-size:2;}
+.editor-statusbar{display:flex;align-items:center;justify-content:space-between;padding:.25rem 1rem;background:var(--surface);border-top:1px solid var(--border);font-size:.75rem;color:var(--muted);flex-shrink:0;}
+.status-right{display:flex;gap:1rem;}
+.unsaved-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:.2rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.5rem;}
+.toast-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:.7rem 1.1rem;font-size:.88rem;animation:slideIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+.toast-item.success{border-color:var(--success);color:var(--success);}
+.toast-item.error{border-color:var(--danger);color:var(--danger);}
+
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+</style>
 </head>
 <body>
 
@@ -193,63 +191,59 @@
 <div id="auth-screen">
   <div class="auth-box">
     <div class="auth-logo">
-      <div class="cloud">☁️</div>
+      <div style="font-size:2.5rem;margin-bottom:.3rem;">
+        <svg width="48" height="48" viewBox="0 0 64 64" fill="none"><path d="M52 28c0-10-8-18-18-18a18 18 0 0 0-17.5 13.7A12 12 0 0 0 18 48h33a11 11 0 0 0 1-20z" fill="#6366f1"/><path d="M52 28c0-10-8-18-18-18a18 18 0 0 0-17.5 13.7A12 12 0 0 0 18 48h33a11 11 0 0 0 1-20z" fill="url(#cg)" opacity=".6"/><defs><linearGradient id="cg" x1="12" y1="10" x2="54" y2="50"><stop stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs></svg>
+      </div>
       <h1>Cloudy</h1>
       <p>Hébergez, partagez et déployez vos projets</p>
     </div>
-
-    <!-- ÉTAPE 1 : ID Discord -->
+    <!-- Étape 1 -->
     <div id="auth-step-1" class="auth-step">
       <div class="field">
-        <label>
-          <svg class="discord-logo" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0)"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z" fill="#5865F2"/></g><defs><clipPath id="clip0"><rect width="71" height="55"/></clipPath></defs></svg>
+        <label style="display:flex;align-items:center;gap:.4rem;">
+          <svg width="16" height="16" viewBox="0 0 71 55" fill="#5865F2"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19-.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
           Ton ID Discord
         </label>
-        <input id="discord-id-input" type="text" placeholder="ex: 123456789012345678" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')sendCode()" />
-        <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Paramètres Discord → Mon compte → ID utilisateur (active le mode développeur)</small>
+        <input id="discord-id-input" type="text" placeholder="ex: 123456789012345678" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')sendCode()"/>
+        <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Paramètres Discord → Avancé → Mode développeur → clic droit sur ton pseudo → Copier l'identifiant</small>
       </div>
-      <button class="btn btn-discord" style="width:100%" onclick="sendCode()" id="btn-send-code">
-        <svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
+      <button class="btn btn-discord" style="width:100%;justify-content:center;" onclick="sendCode()" id="btn-send-code">
+        <svg width="16" height="16" viewBox="0 0 71 55" fill="#fff"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19-.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
         Continuer avec Discord
       </button>
       <div class="auth-err" id="auth-err-1"></div>
     </div>
-
-    <!-- Pas membre du serveur -->
+    <!-- Pas membre -->
     <div id="auth-step-notmember" class="auth-step hidden">
-      <div id="auth-notmember-badge" class="discord-badge" style="margin-bottom:1rem;"></div>
+      <div id="auth-notmember-badge" class="discord-badge"></div>
       <div class="not-member-box">
-        <p>Tu dois rejoindre le serveur support <strong>Cloudy</strong> pour pouvoir te connecter. Le bot Manager t'y attend !</p>
+        <p>Tu dois rejoindre le serveur support <strong>Cloudy</strong> pour te connecter. Le bot Manager t'y attend !</p>
         <a href="https://discord.gg/fPYhUMvjAR" target="_blank" class="btn btn-discord" style="width:100%;justify-content:center;text-decoration:none;display:flex;">
-          <svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;margin-right:.4rem;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
-          Rejoindre le serveur support
+          <svg width="16" height="16" viewBox="0 0 71 55" fill="#fff" style="flex-shrink:0;"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19-.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
+          &nbsp;Rejoindre le serveur support
         </a>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="showStep(1)" style="width:100%;margin-top:.5rem;">← Retour</button>
     </div>
-
-    <!-- ÉTAPE 2 : Code de vérification -->
+    <!-- Code -->
     <div id="auth-step-2" class="auth-step hidden">
       <div id="auth-user-badge" class="discord-badge"></div>
-      <p style="color:var(--muted);font-size:.88rem;text-align:center;margin-bottom:.5rem;">
-        Le bot Manager t'a envoyé un code de vérification en message privé Discord.<br>Entre-le ci-dessous :
-      </p>
+      <p style="color:var(--muted);font-size:.88rem;text-align:center;margin-bottom:.5rem;">Le bot Manager t'a envoyé un code de 6 chiffres en message privé Discord.</p>
       <div class="code-inputs" id="code-inputs">
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
-        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)"/>
       </div>
-      <button class="btn btn-primary" style="width:100%" onclick="verifyCode()">Vérifier le code</button>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="verifyCode()">Vérifier le code</button>
       <div class="auth-err" id="auth-err-2"></div>
       <div style="display:flex;justify-content:space-between;margin-top:.8rem;">
         <button class="btn btn-ghost btn-sm" onclick="showStep(1)">← Retour</button>
         <button class="btn btn-ghost btn-sm" onclick="sendCode()">Renvoyer le code</button>
       </div>
     </div>
-
   </div>
 </div>
 
@@ -257,20 +251,34 @@
 <div id="app">
   <nav>
     <div class="nav-left">
-      <div class="nav-logo" onclick="navigate('dashboard')">☁️ Cloudy</div>
+      <div class="nav-logo" onclick="navigate('dashboard')">
+        <svg width="22" height="22" viewBox="0 0 64 64" fill="none"><path d="M52 28c0-10-8-18-18-18a18 18 0 0 0-17.5 13.7A12 12 0 0 0 18 48h33a11 11 0 0 0 1-20z" fill="#818cf8"/></svg>
+        Cloudy
+      </div>
       <div class="nav-links">
-        <button class="nav-link" id="nav-dashboard" onclick="navigate('dashboard')">Dashboard</button>
-        <button class="nav-link" id="nav-discover" onclick="navigate('discover')">Découvrir</button>
-        <button class="nav-link" id="nav-github" onclick="navigate('github')">Cloner GitHub</button>
+        <button class="nav-link" id="nav-dashboard" onclick="navigate('dashboard')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-link" id="nav-discover" onclick="navigate('discover')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Découvrir
+        </button>
+        <button class="nav-link" id="nav-github" onclick="navigate('github')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          Cloner GitHub
+        </button>
       </div>
     </div>
     <div class="nav-right">
-      <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()">+ Nouveau projet</button>
+      <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()" style="display:flex;align-items:center;gap:.4rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nouveau projet
+      </button>
       <div class="avatar" id="nav-avatar" onclick="navigate('profile')" title="Mon profil"></div>
     </div>
   </nav>
   <main>
-
     <!-- DASHBOARD -->
     <div class="page" id="page-dashboard">
       <div class="welcome-banner">
@@ -280,7 +288,7 @@
       <div class="page-header">
         <span class="page-title">Mes projets</span>
         <div style="display:flex;gap:.5rem;align-items:center;">
-          <input type="text" id="dash-search" placeholder="Rechercher..." style="width:200px" oninput="renderDashboard()" />
+          <input type="text" id="dash-search" placeholder="Rechercher..." style="width:200px" oninput="renderDashboard()"/>
           <button class="btn btn-primary btn-sm" onclick="openNewProjectModal()">+ Nouveau</button>
         </div>
       </div>
@@ -291,8 +299,11 @@
     <div class="page" id="page-discover">
       <div class="page-header"><span class="page-title">Découvrir</span></div>
       <div class="search-bar">
-        <input type="text" id="discover-search" placeholder="Rechercher des projets publics..." oninput="renderDiscover()" />
-        <button class="btn btn-ghost" onclick="renderDiscover()">🔍 Chercher</button>
+        <input type="text" id="discover-search" placeholder="Rechercher des projets publics..." oninput="renderDiscover()"/>
+        <button class="btn btn-ghost" onclick="renderDiscover()" style="display:flex;align-items:center;gap:.4rem;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Chercher
+        </button>
       </div>
       <div class="projects-grid" id="public-projects"></div>
     </div>
@@ -300,98 +311,94 @@
     <!-- GITHUB -->
     <div class="page" id="page-github">
       <div class="github-card">
-        <h2>☁️ Cloudy demande le repo GitHub</h2>
-        <p>Entrez l'URL d'un dépôt GitHub pour le cloner dans Cloudy et créer un projet à partir de ce repo.</p>
-        <div class="field">
-          <label>URL du repo GitHub</label>
-          <input id="github-url" type="text" placeholder="https://github.com/utilisateur/repo" />
+        <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:1rem;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#818cf8"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <div><h2 style="font-size:1.1rem;font-weight:700;">Cloudy demande le repo GitHub</h2>
+          <p style="color:var(--muted);font-size:.82rem;margin-top:.1rem;">Clonez n'importe quel dépôt GitHub directement dans Cloudy.</p></div>
         </div>
-        <div class="field">
-          <label>Nom du projet (optionnel)</label>
-          <input id="github-name" type="text" placeholder="Laissez vide pour utiliser le nom du repo" />
+        <div class="field"><label>URL du repo GitHub</label><input id="github-url" type="text" placeholder="https://github.com/utilisateur/repo" onkeydown="if(event.key==='Enter')cloneGithub()"/></div>
+        <div class="field"><label>Nom du projet (optionnel)</label><input id="github-name" type="text" placeholder="Laissez vide pour utiliser le nom du repo"/></div>
+        <div class="field"><label>Description (optionnelle)</label><input id="github-desc" type="text" placeholder="Description de votre projet..."/></div>
+        <div class="field"><label>Visibilité</label>
+          <select id="github-vis"><option value="public">Public — visible dans Découvrir</option><option value="private">Privé — seulement vous</option></select>
         </div>
-        <div class="field">
-          <label>Description (optionnelle)</label>
-          <input id="github-desc" type="text" placeholder="Description de votre projet..." />
-        </div>
-        <div class="field">
-          <label>Visibilité</label>
-          <select id="github-vis">
-            <option value="public">Public</option>
-            <option value="private">Privé</option>
-          </select>
-        </div>
-        <button class="btn btn-primary" style="width:100%" onclick="cloneGithub()">Cloner le repo</button>
-        <div id="github-result" style="margin-top:1rem;color:var(--muted);font-size:.85rem;"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="cloneGithub()" id="btn-clone">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Cloner le repo
+        </button>
+        <div id="github-result" style="margin-top:1rem;font-size:.85rem;"></div>
       </div>
     </div>
 
     <!-- PROFILE -->
     <div class="page" id="page-profile">
       <div class="profile-card">
-        <div class="profile-avatar-big" id="profile-avatar-big"></div>
-        <div class="profile-info">
-          <h2 id="profile-username"></h2>
-          <div class="profile-link" id="profile-link-display"></div>
+        <div id="profile-avatar-wrap"></div>
+        <div style="margin-bottom:1.5rem;">
+          <div style="font-size:1.3rem;font-weight:700;" id="profile-username"></div>
+          <div style="font-size:.85rem;color:var(--accent2);margin-top:.2rem;" id="profile-link-display"></div>
         </div>
         <div class="field">
           <label>Lien de profil personnalisé</label>
           <div style="display:flex;gap:.5rem;">
-            <input id="profile-link-input" type="text" placeholder="ex: mon-pseudo-cloudy" />
+            <input id="profile-link-input" type="text" placeholder="ex: mon-pseudo-cloudy"/>
             <button class="btn btn-primary btn-sm" onclick="saveProfileLink()">Enregistrer</button>
           </div>
-          <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Votre lien : cloudy.app/<span id="profile-link-preview">...</span></small>
+          <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">cloudy.app/<span id="profile-link-preview" style="color:var(--accent2);">...</span></small>
         </div>
-        <div style="margin-top:1rem;">
-          <button class="btn btn-ghost btn-sm" onclick="doLogout()">Se déconnecter</button>
+        <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);">
+          <button class="btn btn-ghost btn-sm" onclick="doLogout()" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Se déconnecter
+          </button>
         </div>
       </div>
     </div>
 
     <!-- PROJECT DETAIL -->
-    <div class="page" id="page-project">
-      <div class="project-detail" id="project-detail-content"></div>
-    </div>
-
+    <div class="page" id="page-project" style="padding:0;"></div>
   </main>
 
-  <!-- EDITOR (full-height, outside main) -->
+  <!-- EDITOR -->
   <div class="page" id="page-editor">
-    <!-- Top bar -->
     <div class="editor-topbar">
       <div class="editor-topbar-left">
-        <button class="btn btn-ghost btn-sm" onclick="closeEditor()">← Retour</button>
+        <button class="btn btn-ghost btn-sm" onclick="closeEditor()" style="display:flex;align-items:center;gap:.4rem;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Retour
+        </button>
         <span class="editor-project-name" id="editor-proj-name"></span>
       </div>
       <div id="editor-tabs" style="display:flex;gap:.4rem;flex-wrap:wrap;"></div>
-      <div style="display:flex;gap:.5rem;">
-        <button class="btn btn-ghost btn-sm" onclick="saveCurrentFile()" title="Ctrl+S">💾 Sauvegarder</button>
-      </div>
+      <button class="btn btn-ghost btn-sm" onclick="saveCurrentFile()" style="display:flex;align-items:center;gap:.4rem;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        Sauvegarder
+      </button>
     </div>
-    <!-- Body -->
     <div class="editor-body">
-      <!-- Sidebar -->
-      <div class="editor-sidebar" id="editor-sidebar">
+      <div class="editor-sidebar">
         <div class="editor-sidebar-header">
           <span>Fichiers</span>
           <div class="editor-sidebar-actions">
-            <button class="icon-btn" onclick="promptNewFile()" title="Nouveau fichier">📄+</button>
-            <button class="icon-btn" onclick="promptNewFolder()" title="Nouveau dossier">📁+</button>
+            <button class="icon-btn" onclick="promptNewFile()" title="Nouveau fichier">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+            </button>
+            <button class="icon-btn" onclick="promptNewFolder()" title="Nouveau dossier">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            </button>
           </div>
         </div>
         <div class="file-tree" id="file-tree"></div>
       </div>
-      <!-- Main editor area -->
-      <div class="editor-main" id="editor-main">
+      <div class="editor-main">
         <div class="editor-empty" id="editor-empty">
-          <span style="font-size:2rem;">📄</span>
-          <span>Ouvrez ou créez un fichier pour commencer à éditer</span>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span>Ouvrez ou créez un fichier pour commencer</span>
           <button class="btn btn-ghost btn-sm" onclick="promptNewFile()">+ Nouveau fichier</button>
         </div>
         <textarea class="code-editor hidden" id="code-editor" spellcheck="false" oninput="onEditorInput()" onkeydown="handleEditorKey(event)"></textarea>
       </div>
     </div>
-    <!-- Status bar -->
     <div class="editor-statusbar">
       <span id="editor-status-file" style="color:var(--accent2);">Aucun fichier ouvert</span>
       <div class="status-right">
@@ -404,24 +411,20 @@
 </div>
 
 <!-- ===== MODALS ===== -->
-<!-- New / Edit Project -->
+<!-- Nouveau / Edit Projet -->
 <div class="modal-overlay hidden" id="modal-project">
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title" id="modal-project-title">Nouveau projet</span>
       <button class="modal-close" onclick="closeModal('modal-project')">×</button>
     </div>
-    <div class="field"><label>Nom du projet *</label><input id="proj-name" type="text" placeholder="Mon super projet" /></div>
+    <div class="field"><label>Nom du projet *</label><input id="proj-name" type="text" placeholder="Mon super projet"/></div>
     <div class="field"><label>Description</label><textarea id="proj-desc" rows="3" placeholder="Décrivez votre projet..."></textarea></div>
-    <div class="field">
-      <label>Visibilité</label>
-      <select id="proj-vis">
-        <option value="public">Public — visible dans Découvrir</option>
-        <option value="private">Privé — seulement vous</option>
-      </select>
+    <div class="field"><label>Visibilité</label>
+      <select id="proj-vis"><option value="public">Public — visible dans Découvrir</option><option value="private">Privé — seulement vous</option></select>
     </div>
-    <div class="field"><label>Technologies / tags</label><input id="proj-tags" type="text" placeholder="ex: React, Python, Node.js" /></div>
-    <input type="hidden" id="proj-edit-id" />
+    <div class="field"><label>Technologies / tags</label><input id="proj-tags" type="text" placeholder="ex: React, Python, Node.js"/></div>
+    <input type="hidden" id="proj-edit-id"/>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-project')">Annuler</button>
       <button class="btn btn-primary" onclick="saveProject()">Enregistrer</button>
@@ -429,44 +432,40 @@
   </div>
 </div>
 
-<!-- Deploy Modal -->
+<!-- Deploy -->
 <div class="modal-overlay hidden" id="modal-deploy">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">🚀 Déployer le projet</span>
+      <span class="modal-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Déployer le projet
+      </span>
       <button class="modal-close" onclick="closeModal('modal-deploy')">×</button>
     </div>
     <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;" id="deploy-project-name"></p>
-    <div class="deploy-steps" id="deploy-steps">
-      <div class="deploy-step step-pending"><span class="step-icon">📦</span> En attente du démarrage...</div>
-    </div>
+    <div class="deploy-steps" id="deploy-steps"></div>
     <div id="deploy-url-box" class="hidden">
       <p style="font-size:.85rem;color:var(--muted);margin-top:.8rem;">Votre projet est en ligne :</p>
       <div class="deploy-url" id="deploy-url-value"></div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-deploy')" id="deploy-close-btn">Fermer</button>
-    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('modal-deploy')">Fermer</button></div>
   </div>
 </div>
 
-<!-- Copy Project Modal -->
+<!-- Copier -->
 <div class="modal-overlay hidden" id="modal-copy">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">📋 Copier le projet</span>
+      <span class="modal-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copier le projet
+      </span>
       <button class="modal-close" onclick="closeModal('modal-copy')">×</button>
     </div>
-    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Une copie de ce projet sera ajoutée à votre dashboard.</p>
-    <div class="field"><label>Nom de la copie</label><input id="copy-name" type="text" placeholder="Copie de Mon Projet" /></div>
-    <div class="field">
-      <label>Visibilité</label>
-      <select id="copy-vis">
-        <option value="private">Privé</option>
-        <option value="public">Public</option>
-      </select>
-    </div>
-    <input type="hidden" id="copy-src-id" />
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem;">Une copie sera ajoutée à votre dashboard.</p>
+    <div class="field"><label>Nom de la copie</label><input id="copy-name" type="text"/></div>
+    <div class="field"><label>Visibilité</label><select id="copy-vis"><option value="private">Privé</option><option value="public">Public</option></select></div>
+    <input type="hidden" id="copy-src-id"/>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-copy')">Annuler</button>
       <button class="btn btn-primary" onclick="doCopyProject()">Copier</button>
@@ -474,19 +473,35 @@
   </div>
 </div>
 
-<!-- New File Modal -->
+<!-- Supprimer -->
+<div class="modal-overlay hidden" id="modal-delete">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" style="color:var(--danger);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        Supprimer le projet
+      </span>
+      <button class="modal-close" onclick="closeModal('modal-delete')">×</button>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem;">Cette action est irréversible. Le projet et tous ses fichiers seront supprimés.</p>
+    <input type="hidden" id="delete-proj-id"/>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-delete')">Annuler</button>
+      <button class="btn btn-danger" onclick="doDeleteProject()">Supprimer définitivement</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nouveau fichier/dossier -->
 <div class="modal-overlay hidden" id="modal-new-file">
   <div class="modal" style="max-width:360px;">
     <div class="modal-header">
       <span class="modal-title" id="modal-new-file-title">Nouveau fichier</span>
       <button class="modal-close" onclick="closeModal('modal-new-file')">×</button>
     </div>
-    <div class="field">
-      <label id="modal-new-file-label">Nom du fichier</label>
-      <input id="new-file-name" type="text" placeholder="ex: index.html, main.py, README.md" />
-    </div>
-    <input type="hidden" id="new-file-type" value="file" />
-    <input type="hidden" id="new-file-parent" value="" />
+    <div class="field"><label id="modal-new-file-label">Nom</label><input id="new-file-name" type="text" placeholder="ex: index.html, main.py"/></div>
+    <input type="hidden" id="new-file-type" value="file"/>
+    <input type="hidden" id="new-file-parent" value=""/>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-new-file')">Annuler</button>
       <button class="btn btn-primary" onclick="createFileOrFolder()">Créer</button>
@@ -494,18 +509,15 @@
   </div>
 </div>
 
-<!-- Rename File Modal -->
+<!-- Renommer fichier -->
 <div class="modal-overlay hidden" id="modal-rename-file">
   <div class="modal" style="max-width:360px;">
     <div class="modal-header">
       <span class="modal-title">Renommer</span>
       <button class="modal-close" onclick="closeModal('modal-rename-file')">×</button>
     </div>
-    <div class="field">
-      <label>Nouveau nom</label>
-      <input id="rename-file-name" type="text" />
-    </div>
-    <input type="hidden" id="rename-file-path" value="" />
+    <div class="field"><label>Nouveau nom</label><input id="rename-file-name" type="text"/></div>
+    <input type="hidden" id="rename-file-path" value=""/>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-rename-file')">Annuler</button>
       <button class="btn btn-primary" onclick="doRenameFile()">Renommer</button>
@@ -513,615 +525,698 @@
   </div>
 </div>
 
-<!-- Confirm Delete -->
-<div class="modal-overlay hidden" id="modal-delete">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">🗑️ Supprimer le projet</span>
-      <button class="modal-close" onclick="closeModal('modal-delete')">×</button>
-    </div>
-    <p style="color:var(--muted);font-size:.9rem;">Êtes-vous sûr de vouloir supprimer ce projet ? Cette action est irréversible.</p>
-    <input type="hidden" id="delete-proj-id" />
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-delete')">Annuler</button>
-      <button class="btn btn-danger" onclick="doDeleteProject()">Supprimer</button>
-    </div>
-  </div>
-</div>
-
-<!-- Toast -->
 <div id="toast"></div>
 
 <script>
 // ======================== STORAGE ========================
-const S = {
-  get: k => { try { return JSON.parse(localStorage.getItem('cloudy_' + k)); } catch { return null; } },
-  set: (k, v) => localStorage.setItem('cloudy_' + k, JSON.stringify(v)),
-  del: k => localStorage.removeItem('cloudy_' + k)
+const S={
+  get:k=>{try{return JSON.parse(localStorage.getItem('cloudy_'+k));}catch{return null;}},
+  set:(k,v)=>localStorage.setItem('cloudy_'+k,JSON.stringify(v)),
+  del:k=>localStorage.removeItem('cloudy_'+k)
 };
-
-function getUsers() { return S.get('users') || {}; }
-function saveUsers(u) { S.set('users', u); }
-function getProjects() { return S.get('projects') || []; }
-function saveProjects(p) { S.set('projects', p); }
-function getCurrentUser() { return S.get('current_user'); }
-function setCurrentUser(u) { S.set('current_user', u); }
+function getUsers(){return S.get('users')||{};}
+function saveUsers(u){S.set('users',u);}
+function getProjects(){return S.get('projects')||[];}
+function saveProjects(p){S.set('projects',p);}
+function getCurrentUser(){return S.get('current_user');}
+function setCurrentUser(u){S.set('current_user',u);}
 
 // ======================== INIT ========================
-let currentUser = null;
-window.onload = () => {
-  const u = getCurrentUser();
-  if (u) { currentUser = u; showApp(); }
-};
+let currentUser=null;
+window.onload=()=>{const u=getCurrentUser();if(u){currentUser=u;showApp();}};
 
-// ======================== AUTH DISCORD ========================
-const API = '/api';
-let authDiscordId = null;
+// ======================== AUTH ========================
+const API='/api';
+let authDiscordId=null;
 
-function showStep(n) {
-  document.getElementById('auth-step-1').classList.toggle('hidden', n !== 1);
-  document.getElementById('auth-step-notmember').classList.toggle('hidden', n !== 'notmember');
-  document.getElementById('auth-step-2').classList.toggle('hidden', n !== 2);
-  document.getElementById('auth-err-1').textContent = '';
-  if (document.getElementById('auth-err-2')) document.getElementById('auth-err-2').textContent = '';
+function showStep(n){
+  document.getElementById('auth-step-1').classList.toggle('hidden',n!==1);
+  document.getElementById('auth-step-notmember').classList.toggle('hidden',n!=='notmember');
+  document.getElementById('auth-step-2').classList.toggle('hidden',n!==2);
+  document.getElementById('auth-err-1').textContent='';
+  const e2=document.getElementById('auth-err-2');if(e2)e2.textContent='';
 }
 
-async function sendCode() {
-  const discordId = document.getElementById('discord-id-input').value.trim();
-  const err = document.getElementById('auth-err-1');
-  if (!discordId || discordId.length < 17) { err.textContent = 'Entrez un ID Discord valide (17-20 chiffres).'; return; }
-  const btn = document.getElementById('btn-send-code');
-  btn.disabled = true; btn.textContent = 'Envoi en cours...';
-  err.textContent = '';
-  try {
-    const r = await fetch(API + '/discord/send-code', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ discordId })
-    });
-    const data = await r.json();
-    if (!data.ok) {
-      if (data.notMember) {
-        // Pas membre → affiche l'écran rejoindre
-        const badge = document.getElementById('auth-notmember-badge');
-        badge.innerHTML = data.avatar
-          ? `<img src="${data.avatar}" alt="avatar"/><div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username)}</div><div class="discord-badge-sub">ID : ${esc(discordId)}</div></div>`
-          : `<div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username || discordId)}</div></div>`;
-        showStep('notmember');
-        authDiscordId = discordId;
-      } else {
-        err.textContent = data.error || 'Erreur inconnue.';
-      }
-    } else {
-      authDiscordId = discordId;
-      // Affiche le badge utilisateur
-      const badge = document.getElementById('auth-user-badge');
-      badge.innerHTML = data.avatar
-        ? `<img src="${data.avatar}" alt="avatar"/><div class="discord-badge-info"><div class="discord-badge-name">${esc(data.globalName || data.username)}</div><div class="discord-badge-sub">@${esc(data.username)}</div></div>`
-        : `<div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username)}</div></div>`;
-      showStep(2);
-      setTimeout(() => document.querySelector('.code-digit')?.focus(), 100);
+const DISC_SVG=`<svg width="16" height="16" viewBox="0 0 71 55" fill="#fff"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19-.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.2 6.3 7.2c0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2 6.4 3.2 6.3 7.2c0 4-2.8 7.2-6.3 7.2Z"/></svg>`;
+
+async function sendCode(){
+  const discordId=document.getElementById('discord-id-input').value.trim();
+  const err=document.getElementById('auth-err-1');
+  if(!discordId||discordId.length<17){err.textContent='Entrez un ID Discord valide (17-20 chiffres).';return;}
+  const btn=document.getElementById('btn-send-code');
+  btn.disabled=true;btn.innerHTML=`${DISC_SVG} Envoi en cours...`;
+  err.textContent='';
+  try{
+    const r=await fetch(API+'/discord/send-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({discordId})});
+    const data=await r.json();
+    if(!data.ok){
+      if(data.notMember){
+        const badge=document.getElementById('auth-notmember-badge');
+        badge.innerHTML=data.avatar?`<img src="${data.avatar}" alt=""/><div><div class="discord-badge-name">${esc(data.username)}</div><div class="discord-badge-sub">ID : ${esc(discordId)}</div></div>`:`<div class="discord-badge-name">${esc(data.username||discordId)}</div>`;
+        showStep('notmember');authDiscordId=discordId;
+      }else{err.textContent=data.error||'Erreur inconnue.';}
+    }else{
+      authDiscordId=discordId;
+      const badge=document.getElementById('auth-user-badge');
+      badge.innerHTML=data.avatar?`<img src="${data.avatar}" alt=""/><div><div class="discord-badge-name">${esc(data.globalName||data.username)}</div><div class="discord-badge-sub">@${esc(data.username)}</div></div>`:`<div class="discord-badge-name">${esc(data.username)}</div>`;
+      showStep(2);setTimeout(()=>document.querySelector('.code-digit')?.focus(),100);
     }
-  } catch {
-    err.textContent = 'Impossible de joindre le serveur. Réessaie.';
-  }
-  btn.disabled = false;
-  btn.innerHTML = `<svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg> Continuer avec Discord`;
+  }catch{err.textContent='Impossible de joindre le serveur. Réessaie.';}
+  btn.disabled=false;btn.innerHTML=`${DISC_SVG} Continuer avec Discord`;
 }
 
-// Saisie du code chiffre par chiffre
-function codeDigitInput(el) {
-  el.value = el.value.replace(/\D/g, '').slice(0, 1);
-  if (el.value && el.nextElementSibling?.classList.contains('code-digit')) el.nextElementSibling.focus();
-  const digits = [...document.querySelectorAll('.code-digit')];
-  if (digits.every(d => d.value)) verifyCode();
+function codeDigitInput(el){
+  el.value=el.value.replace(/\D/g,'').slice(0,1);
+  if(el.value&&el.nextElementSibling?.classList.contains('code-digit'))el.nextElementSibling.focus();
+  if([...document.querySelectorAll('.code-digit')].every(d=>d.value))verifyCode();
 }
-function codeDigitBack(e, el) {
-  if (e.key === 'Backspace' && !el.value && el.previousElementSibling?.classList.contains('code-digit')) {
-    el.previousElementSibling.focus();
-  }
+function codeDigitBack(e,el){
+  if(e.key==='Backspace'&&!el.value&&el.previousElementSibling?.classList.contains('code-digit'))el.previousElementSibling.focus();
 }
 
-async function verifyCode() {
-  const code = [...document.querySelectorAll('.code-digit')].map(d => d.value).join('');
-  const err = document.getElementById('auth-err-2');
-  if (code.length < 6) { err.textContent = 'Entre les 6 chiffres du code.'; return; }
-  err.textContent = 'Vérification...';
-  try {
-    const r = await fetch(API + '/discord/verify-code', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ discordId: authDiscordId, code })
-    });
-    const data = await r.json();
-    if (!data.ok) { err.textContent = data.error || 'Code invalide.'; document.querySelectorAll('.code-digit').forEach(d => d.value = ''); document.querySelector('.code-digit')?.focus(); return; }
-    err.textContent = '';
-    // Sauvegarde la session
-    const u = data.user;
-    const users = getUsers();
-    if (!users[u.discordId]) {
-      users[u.discordId] = { username: u.globalName || u.username, discordId: u.discordId, avatar: u.avatar, profileLink: u.username };
-      saveUsers(users);
-    }
-    currentUser = { username: users[u.discordId].username || u.globalName || u.username, discordId: u.discordId, avatar: u.avatar, profileLink: users[u.discordId].profileLink || u.username, sessionToken: data.sessionToken };
+async function verifyCode(){
+  const code=[...document.querySelectorAll('.code-digit')].map(d=>d.value).join('');
+  const err=document.getElementById('auth-err-2');
+  if(code.length<6){err.textContent='Entre les 6 chiffres du code.';return;}
+  err.textContent='Vérification...';
+  try{
+    const r=await fetch(API+'/discord/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({discordId:authDiscordId,code})});
+    const data=await r.json();
+    if(!data.ok){err.textContent=data.error||'Code invalide.';document.querySelectorAll('.code-digit').forEach(d=>d.value='');document.querySelector('.code-digit')?.focus();return;}
+    err.textContent='';
+    const u=data.user;
+    const users=getUsers();
+    const uid=u.discordId;
+    if(!users[uid])users[uid]={username:u.globalName||u.username,discordId:uid,avatar:u.avatar,profileLink:u.username,premium:false};
+    else{users[uid].avatar=u.avatar;users[uid].username=u.globalName||u.username;}
+    saveUsers(users);
+    currentUser={username:users[uid].username,discordId:uid,avatar:u.avatar,profileLink:users[uid].profileLink||u.username,premium:users[uid].premium||false,sessionToken:data.sessionToken};
     setCurrentUser(currentUser);
     showApp();
-  } catch {
-    err.textContent = 'Erreur de vérification. Réessaie.';
-  }
+  }catch{err.textContent='Erreur de vérification. Réessaie.';}
 }
 
-function doLogout() {
-  currentUser = null;
-  S.del('current_user');
-  document.getElementById('app').style.display = 'none';
-  document.getElementById('auth-screen').style.display = 'flex';
-  document.getElementById('discord-id-input').value = '';
-  document.querySelectorAll('.code-digit').forEach(d => d.value = '');
+function doLogout(){
+  currentUser=null;S.del('current_user');
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+  document.getElementById('discord-id-input').value='';
+  document.querySelectorAll('.code-digit').forEach(d=>d.value='');
   showStep(1);
-  navigate('dashboard');
 }
 
 // ======================== APP SHOW ========================
-function showApp() {
-  document.getElementById('auth-screen').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  const avatarEl = document.getElementById('nav-avatar');
-  if (currentUser.avatar) {
-    avatarEl.innerHTML = `<img src="${currentUser.avatar}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="avatar"/>`;
-    avatarEl.style.background = 'none';
-    avatarEl.style.padding = '0';
-  } else {
-    avatarEl.textContent = currentUser.username.charAt(0).toUpperCase();
-    avatarEl.style.background = '';
-  }
-  document.getElementById('welcome-text').textContent = 'BIENVENUE ' + currentUser.username.toUpperCase();
+function showApp(){
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  const av=document.getElementById('nav-avatar');
+  if(currentUser.avatar){av.innerHTML=`<img src="${currentUser.avatar}" alt=""/>`;}
+  else{av.textContent=currentUser.username.charAt(0).toUpperCase();}
+  document.getElementById('welcome-text').textContent='BIENVENUE '+currentUser.username.toUpperCase();
   navigate('dashboard');
 }
 
 // ======================== NAVIGATION ========================
-function navigate(page) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-  document.getElementById('page-' + page)?.classList.add('active');
-  document.getElementById('nav-' + page)?.classList.add('active');
-  if (page === 'dashboard') renderDashboard();
-  if (page === 'discover') renderDiscover();
-  if (page === 'profile') renderProfile();
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+page)?.classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+  if(page==='dashboard')renderDashboard();
+  if(page==='discover')renderDiscover();
+  if(page==='profile')renderProfile();
 }
 
 // ======================== PROJECTS ========================
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+function mkid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
 
-function openNewProjectModal() {
-  document.getElementById('modal-project-title').textContent = 'Nouveau projet';
-  document.getElementById('proj-name').value = '';
-  document.getElementById('proj-desc').value = '';
-  document.getElementById('proj-vis').value = 'public';
-  document.getElementById('proj-tags').value = '';
-  document.getElementById('proj-edit-id').value = '';
+function openNewProjectModal(){
+  document.getElementById('modal-project-title').textContent='Nouveau projet';
+  ['proj-name','proj-desc','proj-tags'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('proj-vis').value='public';
+  document.getElementById('proj-edit-id').value='';
   openModal('modal-project');
 }
-
-function openEditProjectModal(id) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('modal-project-title').textContent = 'Modifier le projet';
-  document.getElementById('proj-name').value = p.name;
-  document.getElementById('proj-desc').value = p.desc || '';
-  document.getElementById('proj-vis').value = p.visibility;
-  document.getElementById('proj-tags').value = (p.tags || []).join(', ');
-  document.getElementById('proj-edit-id').value = id;
+function openEditProjectModal(id){
+  const p=getProjects().find(x=>x.id===id);if(!p)return;
+  document.getElementById('modal-project-title').textContent='Modifier le projet';
+  document.getElementById('proj-name').value=p.name;
+  document.getElementById('proj-desc').value=p.desc||'';
+  document.getElementById('proj-vis').value=p.visibility;
+  document.getElementById('proj-tags').value=(p.tags||[]).join(', ');
+  document.getElementById('proj-edit-id').value=id;
   openModal('modal-project');
 }
-
-function saveProject() {
-  const name = document.getElementById('proj-name').value.trim();
-  if (!name) { toast('Entrez un nom de projet.', 'error'); return; }
-  const editId = document.getElementById('proj-edit-id').value;
-  const projects = getProjects();
-  const tagsRaw = document.getElementById('proj-tags').value;
-  const tags = tagsRaw.split(',').map(t => t.trim()).filter(Boolean);
-  if (editId) {
-    const idx = projects.findIndex(x => x.id === editId);
-    if (idx > -1) {
-      projects[idx].name = name;
-      projects[idx].desc = document.getElementById('proj-desc').value.trim();
-      projects[idx].visibility = document.getElementById('proj-vis').value;
-      projects[idx].tags = tags;
-      projects[idx].updatedAt = Date.now();
-    }
-    toast('Projet modifié !', 'success');
-  } else {
-    projects.push({ id: uid(), name, desc: document.getElementById('proj-desc').value.trim(), visibility: document.getElementById('proj-vis').value, tags, owner: currentUser.username, createdAt: Date.now(), updatedAt: Date.now(), deployed: false, deployedUrl: null, source: null });
-    toast('Projet créé !', 'success');
+function saveProject(){
+  const name=document.getElementById('proj-name').value.trim();
+  if(!name){toast('Entrez un nom de projet.','error');return;}
+  const editId=document.getElementById('proj-edit-id').value;
+  const projects=getProjects();
+  const tags=document.getElementById('proj-tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(editId){
+    const idx=projects.findIndex(x=>x.id===editId);
+    if(idx>-1){Object.assign(projects[idx],{name,desc:document.getElementById('proj-desc').value.trim(),visibility:document.getElementById('proj-vis').value,tags,updatedAt:Date.now()});}
+    addLog(editId,'edit','Projet modifié');
+    toast('Projet modifié !','success');
+  }else{
+    const newP={id:mkid(),name,desc:document.getElementById('proj-desc').value.trim(),visibility:document.getElementById('proj-vis').value,tags,owner:currentUser.discordId||currentUser.username,ownerName:currentUser.username,createdAt:Date.now(),updatedAt:Date.now(),deployed:false,deployedUrl:null,source:null,slug:name.toLowerCase().replace(/[^a-z0-9]/g,'-'),envVars:{}};
+    projects.push(newP);
+    addLog(newP.id,'create','Projet créé');
+    toast('Projet créé !','success');
   }
-  saveProjects(projects);
-  closeModal('modal-project');
-  renderDashboard();
+  saveProjects(projects);closeModal('modal-project');renderDashboard();
 }
 
-function toggleVisibility(id) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === id);
-  if (!p || p.owner !== currentUser.username) return;
-  p.visibility = p.visibility === 'public' ? 'private' : 'public';
-  p.updatedAt = Date.now();
-  saveProjects(projects);
-  toast('Visibilité mise à jour : ' + p.visibility, 'success');
-  if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
-  else openProjectDetail(id);
+function toggleVisibility(id){
+  const projects=getProjects();const p=projects.find(x=>x.id===id);
+  if(!p||!isOwner(p))return;
+  p.visibility=p.visibility==='public'?'private':'public';p.updatedAt=Date.now();
+  addLog(id,'visibility','Visibilité changée en '+p.visibility);
+  saveProjects(projects);toast('Visibilité : '+p.visibility,'success');
+  if(document.getElementById('page-project').classList.contains('active'))openProjectDetail(id);
+  else renderDashboard();
 }
 
-function openCopyModal(id) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('copy-name').value = 'Copie de ' + p.name;
-  document.getElementById('copy-vis').value = 'private';
-  document.getElementById('copy-src-id').value = id;
+function openCopyModal(id){
+  const p=getProjects().find(x=>x.id===id);if(!p)return;
+  document.getElementById('copy-name').value='Copie de '+p.name;
+  document.getElementById('copy-vis').value='private';
+  document.getElementById('copy-src-id').value=id;
   openModal('modal-copy');
 }
-
-function doCopyProject() {
-  const srcId = document.getElementById('copy-src-id').value;
-  const name = document.getElementById('copy-name').value.trim() || 'Copie de projet';
-  const vis = document.getElementById('copy-vis').value;
-  const projects = getProjects();
-  const src = projects.find(x => x.id === srcId);
-  if (!src) return;
-  projects.push({ ...src, id: uid(), name, visibility: vis, owner: currentUser.username, deployed: false, deployedUrl: null, createdAt: Date.now(), updatedAt: Date.now(), source: 'copie de ' + src.name });
-  saveProjects(projects);
-  toast('Projet copié dans votre dashboard !', 'success');
-  closeModal('modal-copy');
+function doCopyProject(){
+  const srcId=document.getElementById('copy-src-id').value;
+  const name=document.getElementById('copy-name').value.trim()||'Copie de projet';
+  const projects=getProjects();const src=projects.find(x=>x.id===srcId);if(!src)return;
+  const newP={...src,id:mkid(),name,visibility:document.getElementById('copy-vis').value,owner:currentUser.discordId||currentUser.username,ownerName:currentUser.username,deployed:false,deployedUrl:null,createdAt:Date.now(),updatedAt:Date.now(),source:'Copie de "'+src.name+'"',slug:name.toLowerCase().replace(/[^a-z0-9]/g,'-'),envVars:{}};
+  projects.push(newP);saveProjects(projects);
+  addLog(newP.id,'copy','Projet cloné depuis "'+src.name+'"');
+  toast('Projet copié !','success');closeModal('modal-copy');navigate('dashboard');
+}
+function openDeleteModal(id){document.getElementById('delete-proj-id').value=id;openModal('modal-delete');}
+function doDeleteProject(){
+  const id=document.getElementById('delete-proj-id').value;
+  let projects=getProjects();
+  projects=projects.filter(x=>!(x.id===id&&isOwner(x)));
+  saveProjects(projects);S.del('files_'+id);S.del('logs_'+id);S.del('envvars_'+id);
+  toast('Projet supprimé.','success');closeModal('modal-delete');
   navigate('dashboard');
 }
 
-function openDeleteModal(id) {
-  document.getElementById('delete-proj-id').value = id;
-  openModal('modal-delete');
-}
+function isOwner(p){return p.owner===(currentUser.discordId||currentUser.username);}
 
-function doDeleteProject() {
-  const id = document.getElementById('delete-proj-id').value;
-  let projects = getProjects();
-  projects = projects.filter(x => !(x.id === id && x.owner === currentUser.username));
-  saveProjects(projects);
-  toast('Projet supprimé.', 'success');
-  closeModal('modal-delete');
-  renderDashboard();
-  if (document.getElementById('page-project').classList.contains('active')) navigate('dashboard');
+// ======================== LOGS ========================
+function addLog(projId,type,msg){
+  const logs=S.get('logs_'+projId)||[];
+  logs.unshift({type,msg,ts:Date.now()});
+  if(logs.length>50)logs.pop();
+  S.set('logs_'+projId,logs);
 }
+function getLogs(projId){return S.get('logs_'+projId)||[];}
+const logIcon={
+  create:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  edit:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  deploy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  visibility:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+  copy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  settings:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  github:'<svg width="14" height="14" viewBox="0 0 24 24" fill="#94a3b8"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.54-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.12-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>'
+};
 
 // ======================== DEPLOY ========================
-function openDeployModal(id) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  document.getElementById('deploy-project-name').textContent = 'Projet : ' + p.name;
+function openDeployModal(id){
+  const p=getProjects().find(x=>x.id===id);if(!p)return;
+  document.getElementById('deploy-project-name').textContent='Projet : '+p.name;
   document.getElementById('deploy-url-box').classList.add('hidden');
   openModal('modal-deploy');
-  runDeployAnimation(id, p);
-}
-
-function runDeployAnimation(id, p) {
-  const stepsEl = document.getElementById('deploy-steps');
-  const steps = [
-    { icon: '📦', label: 'Préparation des fichiers...' },
-    { icon: '🔧', label: 'Compilation du projet...' },
-    { icon: '🌐', label: 'Mise en ligne sur les serveurs Cloudy...' },
-    { icon: '🔒', label: 'Configuration SSL / HTTPS...' },
-    { icon: '✅', label: 'Déploiement réussi !' }
+  const steps=[
+    {label:'Préparation des fichiers...'},
+    {label:'Compilation du projet...'},
+    {label:'Mise en ligne sur les serveurs Cloudy...'},
+    {label:'Configuration SSL / HTTPS...'},
+    {label:'Déploiement réussi !'}
   ];
-  stepsEl.innerHTML = '';
-  steps.forEach((s, i) => {
-    const div = document.createElement('div');
-    div.className = 'deploy-step step-pending';
-    div.id = 'deploy-step-' + i;
-    div.innerHTML = `<span class="step-icon">${s.icon}</span> ${s.label}`;
-    stepsEl.appendChild(div);
-  });
-  let i = 0;
-  function next() {
-    if (i > 0) document.getElementById('deploy-step-' + (i - 1))?.classList.replace('step-active', 'step-done');
-    if (i < steps.length) {
-      document.getElementById('deploy-step-' + i)?.classList.replace('step-pending', 'step-active');
-      i++;
-      setTimeout(next, 800 + Math.random() * 400);
-    } else {
-      const url = 'https://' + p.name.toLowerCase().replace(/[^a-z0-9]/g, '-') + '-' + id.slice(-4) + '.cloudy.app';
-      document.getElementById('deploy-url-value').textContent = url;
+  const stepsEl=document.getElementById('deploy-steps');
+  stepsEl.innerHTML=steps.map((s,i)=>`<div class="deploy-step step-pending" id="dstep-${i}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin-icon"><circle cx="12" cy="12" r="10" stroke-dasharray="60" stroke-dashoffset="20" opacity=".3"/></svg>${s.label}</div>`).join('');
+  let i=0;
+  const tick=()=>{
+    if(i>0){const prev=document.getElementById('dstep-'+(i-1));if(prev)prev.innerHTML=prev.innerHTML.replace('step-pending','step-done').replace('<svg','<svg style="color:var(--success)"');}
+    if(i<steps.length){const cur=document.getElementById('dstep-'+i);if(cur)cur.className='deploy-step step-active';i++;setTimeout(tick,700+Math.random()*400);}
+    else{
+      const url='https://'+p.slug+'-'+p.id.slice(-4)+'.cloudy.app';
+      document.getElementById('deploy-url-value').textContent=url;
       document.getElementById('deploy-url-box').classList.remove('hidden');
-      const projects = getProjects();
-      const proj = projects.find(x => x.id === id);
-      if (proj) { proj.deployed = true; proj.deployedUrl = url; saveProjects(projects); }
-      if (document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
-      if (document.getElementById('page-project').classList.contains('active')) openProjectDetail(id);
-      toast('🚀 Projet déployé avec succès !', 'success');
+      const projects=getProjects();const proj=projects.find(x=>x.id===id);
+      if(proj){proj.deployed=true;proj.deployedUrl=url;saveProjects(projects);}
+      addLog(id,'deploy','Projet déployé → '+url);
+      toast('Projet déployé avec succès !','success');
+      if(document.getElementById('page-project').classList.contains('active'))openProjectDetail(id);
     }
-  }
-  setTimeout(next, 200);
+  };
+  setTimeout(tick,300);
 }
 
-// ======================== RENDER DASHBOARD ========================
-function renderDashboard() {
-  const q = (document.getElementById('dash-search')?.value || '').toLowerCase();
-  const projects = getProjects().filter(p => p.owner === currentUser.username && (!q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q)));
-  const el = document.getElementById('my-projects');
-  if (projects.length === 0) {
-    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📁</div><h3>${q ? 'Aucun résultat' : 'Aucun projet pour l\'instant'}</h3><p>${q ? 'Essayez un autre terme.' : 'Créez votre premier projet avec le bouton + Nouveau.'}</p></div>`;
+// ======================== PROJECT CARDS ========================
+function renderDashboard(){
+  const q=(document.getElementById('dash-search')?.value||'').toLowerCase();
+  const myId=currentUser.discordId||currentUser.username;
+  const projects=getProjects().filter(p=>p.owner===myId&&(!q||p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)));
+  const el=document.getElementById('my-projects');
+  if(!projects.length){
+    el.innerHTML=`<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg><h3>${q?'Aucun résultat':'Aucun projet pour l\'instant'}</h3><p>${q?'Essayez un autre terme.':'Cliquez sur "+ Nouveau projet" pour commencer.'}</p></div>`;
     return;
   }
-  el.innerHTML = projects.sort((a, b) => b.updatedAt - a.updatedAt).map(p => projectCard(p, true)).join('');
+  el.innerHTML=projects.sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>projectCard(p,true)).join('');
 }
 
-function renderDiscover() {
-  const q = (document.getElementById('discover-search')?.value || '').toLowerCase();
-  const projects = getProjects().filter(p => p.visibility === 'public' && (!q || p.name.toLowerCase().includes(q) || (p.desc || '').toLowerCase().includes(q) || (p.tags || []).some(t => t.toLowerCase().includes(q))));
-  const el = document.getElementById('public-projects');
-  if (projects.length === 0) {
-    el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🌍</div><h3>${q ? 'Aucun projet trouvé' : 'Aucun projet public'}</h3><p>${q ? 'Essayez un autre terme de recherche.' : 'Les projets publics apparaîtront ici.'}</p></div>`;
+function renderDiscover(){
+  const q=(document.getElementById('discover-search')?.value||'').toLowerCase();
+  const projects=getProjects().filter(p=>p.visibility==='public'&&(!q||p.name.toLowerCase().includes(q)||(p.desc||'').toLowerCase().includes(q)||(p.tags||[]).some(t=>t.toLowerCase().includes(q))));
+  const el=document.getElementById('public-projects');
+  if(!projects.length){
+    el.innerHTML=`<div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><h3>${q?'Aucun projet trouvé':'Aucun projet public'}</h3><p>${q?'Essayez un autre terme.':'Les projets publics apparaîtront ici.'}</p></div>`;
     return;
   }
-  el.innerHTML = projects.sort((a, b) => b.updatedAt - a.updatedAt).map(p => projectCard(p, p.owner === currentUser.username)).join('');
+  el.innerHTML=projects.sort((a,b)=>b.updatedAt-a.updatedAt).map(p=>projectCard(p,isOwner(p))).join('');
 }
 
-function projectCard(p, isOwner) {
-  const tags = (p.tags || []).map(t => `<span style="background:var(--surface2);color:var(--muted);padding:.1rem .4rem;border-radius:4px;font-size:.72rem;">${esc(t)}</span>`).join(' ');
-  const depBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Déployer">🚀</button>` : '';
-  const visBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleVisibility('${p.id}')" title="Changer visibilité">${p.visibility === 'public' ? '🔓' : '🔒'}</button>` : '';
-  const editBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditProjectModal('${p.id}')" title="Modifier">✏️</button>` : '';
-  const editorBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditor('${p.id}')" title="Éditeur de fichiers">🖊️</button>` : '';
-  const delBtn = isOwner ? `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeleteModal('${p.id}')" title="Supprimer">🗑️</button>` : '';
-  const copyBtn = `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCopyModal('${p.id}')" title="Copier">📋</button>`;
-  const depTag = p.deployed ? `<span class="tag tag-dep">en ligne</span>` : '';
-  const visTag = `<span class="tag ${p.visibility === 'public' ? 'tag-pub' : 'tag-priv'}">${p.visibility === 'public' ? 'public' : 'privé'}</span>`;
+function projectCard(p,own){
+  const tags=(p.tags||[]).map(t=>`<span style="background:var(--surface2);color:var(--muted);padding:.1rem .4rem;border-radius:4px;font-size:.72rem;">${esc(t)}</span>`).join(' ');
+  const badges=`
+    <span class="tag ${p.visibility==='public'?'tag-pub':'tag-priv'}">${p.visibility==='public'?'public':'privé'}</span>
+    ${p.deployed?'<span class="tag tag-dep">en ligne</span>':''}
+    ${own?'<span class="tag tag-owner">owner</span>':''}`;
+  const actions=own?`
+    <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openEditor('${p.id}')" title="Éditeur">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCopyModal('${p.id}')" title="Copier">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+    <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openDeployModal('${p.id}')" title="Déployer">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>`:
+    `<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openCopyModal('${p.id}')" title="Copier">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>`;
   return `<div class="project-card" onclick="openProjectDetail('${p.id}')">
-    <div class="project-card-header">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem;">
       <span class="project-card-title">${esc(p.name)}</span>
-      <div style="display:flex;gap:.3rem;">${visTag}${depTag}</div>
+      <div style="display:flex;gap:.3rem;flex-wrap:wrap;">${badges}</div>
     </div>
-    <div class="project-card-desc">${esc(p.desc || 'Aucune description.')}</div>
-    ${tags ? `<div style="margin-top:.5rem;display:flex;gap:.3rem;flex-wrap:wrap;">${tags}</div>` : ''}
+    <div class="project-card-desc">${esc(p.desc||'Aucune description.')}</div>
+    ${tags?`<div style="display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem;">${tags}</div>`:''}
     <div class="project-card-footer">
-      <span style="font-size:.75rem;color:var(--muted);">par ${esc(p.owner)}</span>
-      <div class="project-card-actions">${copyBtn}${editorBtn}${visBtn}${editBtn}${depBtn}${delBtn}</div>
+      <span style="font-size:.75rem;color:var(--muted);">par ${esc(p.ownerName||p.owner)}</span>
+      <div class="project-card-actions">${actions}</div>
     </div>
   </div>`;
 }
 
 // ======================== PROJECT DETAIL ========================
-function openProjectDetail(id) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === id);
-  if (!p) return;
-  const isOwner = p.owner === currentUser.username;
-  const tags = (p.tags || []).map(t => `<span style="background:var(--surface2);color:var(--muted);padding:.2rem .6rem;border-radius:6px;font-size:.78rem;">${esc(t)}</span>`).join(' ');
-  const depSection = p.deployed ? `<div style="margin-top:1rem;"><p style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem;">URL de déploiement :</p><div class="deploy-url">${esc(p.deployedUrl)}</div></div>` : '';
-  const ownerActions = isOwner ? `
-    <button class="btn btn-ghost btn-sm" onclick="openEditor('${id}')">🖊️ Éditeur</button>
-    <button class="btn btn-ghost btn-sm" onclick="openEditProjectModal('${id}')">✏️ Modifier</button>
-    <button class="btn btn-ghost btn-sm" onclick="toggleVisibility('${id}'); setTimeout(()=>openProjectDetail('${id}'), 100);">${p.visibility === 'public' ? '🔒 Rendre privé' : '🔓 Rendre public'}</button>
-    <button class="btn btn-primary btn-sm" onclick="openDeployModal('${id}')">🚀 Déployer</button>
-    <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${id}')">🗑️ Supprimer</button>
-  ` : '';
-  document.getElementById('project-detail-content').innerHTML = `
-    <div class="project-detail-header">
-      <div>
-        <h2 style="font-size:1.5rem;font-weight:800;">${esc(p.name)}</h2>
-        <div class="info-row">
-          <span class="tag ${p.visibility === 'public' ? 'tag-pub' : 'tag-priv'}">${p.visibility}</span>
-          ${p.deployed ? '<span class="tag tag-dep">déployé</span>' : ''}
-          <span style="font-size:.8rem;color:var(--muted);">par ${esc(p.owner)}</span>
-          ${p.source ? `<span style="font-size:.8rem;color:var(--muted);">• ${esc(p.source)}</span>` : ''}
+let currentDetailId=null;
+let currentDetailTab='overview';
+
+function openProjectDetail(id){
+  currentDetailId=id;currentDetailTab='overview';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-project').classList.add('active');
+  renderProjectDetail();
+}
+
+function renderProjectDetail(){
+  const id=currentDetailId;
+  const projects=getProjects();const p=projects.find(x=>x.id===id);if(!p)return;
+  const own=isOwner(p);
+  const badges=`
+    <span class="tag ${p.visibility==='public'?'tag-pub':'tag-priv'}">${p.visibility==='public'?'public':'privé'}</span>
+    ${p.deployed?'<span class="tag tag-dep">en ligne</span>':''}
+    ${own?'<span class="tag tag-owner">owner</span>':''}
+    ${currentUser.premium?'<span class="tag tag-premium">premium</span>':''}`;
+  const tabs=['overview','variables','logs','settings'].map(t=>`<div class="proj-tab${currentDetailTab===t?' active':''}" onclick="switchDetailTab('${t}')">${tabLabel(t)}</div>`).join('');
+  let tabContent='';
+  if(currentDetailTab==='overview') tabContent=renderTabOverview(p,own);
+  if(currentDetailTab==='variables') tabContent=renderTabVariables(p,own);
+  if(currentDetailTab==='logs') tabContent=renderTabLogs(p);
+  if(currentDetailTab==='settings') tabContent=renderTabSettings(p,own);
+
+  document.getElementById('page-project').innerHTML=`
+    <div class="proj-header">
+      <div class="proj-header-top">
+        <div>
+          <div class="proj-header-name">${esc(p.name)}</div>
+          <div class="proj-header-badges">${badges}</div>
+        </div>
+        <div class="proj-header-actions">
+          ${own?`
+          <button class="btn btn-ghost btn-sm" onclick="openEditor('${id}')" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Éditeur
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="openCopyModal('${id}')" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copier
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openDeployModal('${id}')" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Déployer
+          </button>`:
+          `<button class="btn btn-ghost btn-sm" onclick="openCopyModal('${id}')">Copier</button>`}
+          <button class="btn btn-ghost btn-sm" onclick="navigate('dashboard')" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>Retour
+          </button>
         </div>
       </div>
-      <div class="project-detail-actions">
-        <button class="btn btn-ghost btn-sm" onclick="openCopyModal('${id}')">📋 Copier</button>
-        ${ownerActions}
+    </div>
+    <div class="proj-tabs">${tabs}</div>
+    <div class="proj-tab-content active">${tabContent}</div>`;
+}
+
+function tabLabel(t){
+  const labels={
+    overview:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Aperçu`,
+    variables:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg> Variables`,
+    logs:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Logs`,
+    settings:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Paramètres`
+  };
+  return labels[t]||t;
+}
+
+function switchDetailTab(t){currentDetailTab=t;renderProjectDetail();}
+
+function renderTabOverview(p,own){
+  const files=getProjectFiles(p.id);const fc=Object.keys(files).filter(k=>!k.endsWith('.gitkeep')).length;
+  const depSection=p.deployed?`<div style="margin-top:1rem;"><p style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem;">URL de déploiement</p><div class="deploy-url">${esc(p.deployedUrl)}</div></div>`:'';
+  const tags=(p.tags||[]).map(t=>`<span style="background:var(--surface2);color:var(--muted);padding:.2rem .6rem;border-radius:6px;font-size:.78rem;">${esc(t)}</span>`).join(' ');
+  return `
+    <p style="color:var(--muted);line-height:1.7;margin-bottom:1rem;">${esc(p.desc||'Aucune description.')}</p>
+    ${tags?`<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem;">${tags}</div>`:''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.8rem;margin-top:1rem;">
+      <div style="background:var(--surface2);border-radius:10px;padding:1rem;">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.2rem;">Fichiers</div>
+        <div style="font-size:1.4rem;font-weight:700;">${fc}</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:10px;padding:1rem;">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.2rem;">Créé le</div>
+        <div style="font-size:.9rem;font-weight:600;">${new Date(p.createdAt).toLocaleDateString('fr-FR')}</div>
+      </div>
+      <div style="background:var(--surface2);border-radius:10px;padding:1rem;">
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:.2rem;">Propriétaire</div>
+        <div style="font-size:.9rem;font-weight:600;">${esc(p.ownerName||p.owner)}</div>
+      </div>
+      ${p.source?`<div style="background:var(--surface2);border-radius:10px;padding:1rem;"><div style="font-size:.75rem;color:var(--muted);margin-bottom:.2rem;">Source</div><div style="font-size:.85rem;">${esc(p.source)}</div></div>`:''}
+    </div>
+    ${depSection}`;
+}
+
+function renderTabVariables(p,own){
+  if(!own) return `<div class="premium-gate"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><p style="margin-top:.5rem;">Seul le propriétaire peut gérer les variables.</p></div>`;
+  const vars=p.envVars||{};
+  const rows=Object.entries(vars).map(([k,v])=>`
+    <tr>
+      <td class="var-key">${esc(k)}</td>
+      <td><span class="var-val-hidden" id="varval-${esc(k)}" onclick="toggleVarVis('${esc(k)}')">••••••••</span><span class="var-val hidden" id="varval-plain-${esc(k)}">${esc(v)}</span></td>
+      <td style="text-align:right;">
+        <button class="btn btn-ghost btn-sm" onclick="toggleVarVis('${esc(k)}')" style="padding:.2rem .4rem;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-sm" onclick="deleteVar('${p.id}','${esc(k)}')" style="padding:.2rem .4rem;color:var(--danger);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+        </button>
+      </td>
+    </tr>`).join('');
+  return `
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem;">Les variables d'environnement sont disponibles lors du déploiement de votre projet.</p>
+    ${Object.keys(vars).length?`<table class="var-table"><thead><tr><th>Clé</th><th>Valeur</th><th></th></tr></thead><tbody>${rows}</tbody></table>`:`<p style="color:var(--muted);font-size:.88rem;padding:1rem 0;">Aucune variable définie.</p>`}
+    <div class="var-add-row" style="margin-top:1.2rem;">
+      <input type="text" id="new-var-key" placeholder="NOM_VARIABLE" style="font-family:monospace;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,'')"/>
+      <input type="text" id="new-var-val" placeholder="valeur" style="font-family:monospace;"/>
+      <button class="btn btn-primary btn-sm" onclick="addVar('${p.id}')" style="white-space:nowrap;">+ Ajouter</button>
+    </div>`;
+}
+
+function toggleVarVis(k){
+  const hidden=document.getElementById('varval-'+k);
+  const plain=document.getElementById('varval-plain-'+k);
+  if(!hidden||!plain)return;
+  hidden.classList.toggle('hidden');plain.classList.toggle('hidden');
+}
+function addVar(projId){
+  const k=document.getElementById('new-var-key').value.trim();
+  const v=document.getElementById('new-var-val').value;
+  if(!k){toast('Entrez un nom de variable.','error');return;}
+  const projects=getProjects();const p=projects.find(x=>x.id===projId);if(!p)return;
+  if(!p.envVars)p.envVars={};
+  p.envVars[k]=v;p.updatedAt=Date.now();
+  saveProjects(projects);addLog(projId,'settings','Variable ajoutée : '+k);
+  toast('Variable ajoutée !','success');renderProjectDetail();
+}
+function deleteVar(projId,k){
+  const projects=getProjects();const p=projects.find(x=>x.id===projId);if(!p)return;
+  if(!p.envVars)return;
+  delete p.envVars[k];p.updatedAt=Date.now();
+  saveProjects(projects);addLog(projId,'settings','Variable supprimée : '+k);
+  toast('Variable supprimée.','success');renderProjectDetail();
+}
+
+function renderTabLogs(p){
+  const logs=getLogs(p.id);
+  if(!logs.length) return `<p style="color:var(--muted);font-size:.88rem;">Aucun log disponible.</p>`;
+  return logs.map(l=>`
+    <div class="log-entry">
+      <div class="log-icon">${logIcon[l.type]||logIcon.settings}</div>
+      <div class="log-msg">${esc(l.msg)}</div>
+      <div class="log-time">${timeAgo(l.ts)}</div>
+    </div>`).join('');
+}
+
+function timeAgo(ts){
+  const s=Math.floor((Date.now()-ts)/1000);
+  if(s<60)return 'À l\'instant';if(s<3600)return Math.floor(s/60)+'min';
+  if(s<86400)return Math.floor(s/3600)+'h';return new Date(ts).toLocaleDateString('fr-FR');
+}
+
+function renderTabSettings(p,own){
+  if(!own) return `<div class="premium-gate"><p>Seul le propriétaire peut modifier les paramètres.</p></div>`;
+  const premiumFeatures=`
+    <div class="settings-section">
+      <h3>Fonctionnalités Premium</h3>
+      ${currentUser.premium?`
+        <div class="settings-row">
+          <div><div class="settings-row-label">Domaine personnalisé</div><div class="settings-row-sub">Liez votre propre domaine au projet</div></div>
+          <input type="text" placeholder="mondomaine.fr" style="width:180px;" value="${esc(p.customDomain||'')}"/>
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-row-label">Protection par mot de passe</div><div class="settings-row-sub">Protéger l'accès au projet déployé</div></div>
+          <input type="text" placeholder="mot de passe..." style="width:180px;"/>
+        </div>`:
+        `<div class="premium-gate">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <p style="margin-top:.4rem;font-size:.88rem;">Ces fonctionnalités sont réservées aux membres <strong>Premium</strong>.</p>
+          <a href="https://discord.gg/fPYhUMvjAR" target="_blank" class="btn btn-discord btn-sm" style="margin-top:.8rem;text-decoration:none;">Obtenir Premium</a>
+        </div>`}
+    </div>`;
+  return `
+    <div class="settings-section">
+      <h3>Lien du projet</h3>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Slug / URL personnalisée</div><div class="settings-row-sub">cloudy.app/p/<strong>${esc(p.slug||p.id)}</strong></div></div>
+        <div style="display:flex;gap:.5rem;">
+          <input type="text" id="proj-slug-input" value="${esc(p.slug||p.id)}" style="width:160px;font-family:monospace;" oninput="document.getElementById('slug-preview').textContent=this.value||'...'"/>
+          <button class="btn btn-primary btn-sm" onclick="saveSlug('${p.id}')">OK</button>
+        </div>
+      </div>
+      <small style="color:var(--muted);font-size:.75rem;">Prévisualisation : cloudy.app/p/<span id="slug-preview">${esc(p.slug||p.id)}</span></small>
+    </div>
+    <div class="settings-section">
+      <h3>Visibilité</h3>
+      <div class="settings-row">
+        <div><div class="settings-row-label">${p.visibility==='public'?'Projet public':'Projet privé'}</div><div class="settings-row-sub">${p.visibility==='public'?'Visible dans Découvrir et partageable':'Visible seulement par vous'}</div></div>
+        <button class="btn btn-ghost btn-sm" onclick="toggleVisibility('${p.id}')" style="display:flex;align-items:center;gap:.4rem;">
+          ${p.visibility==='public'?
+            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Rendre privé`:
+            `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Rendre public`}
+        </button>
       </div>
     </div>
-    <p style="color:var(--muted);line-height:1.7;">${esc(p.desc || 'Aucune description fournie.')}</p>
-    ${tags ? `<div style="margin-top:1rem;display:flex;gap:.4rem;flex-wrap:wrap;">${tags}</div>` : ''}
-    ${depSection}
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border);display:flex;gap:1.5rem;font-size:.8rem;color:var(--muted);">
-      <span>Créé le ${new Date(p.createdAt).toLocaleDateString('fr-FR')}</span>
-      <span>Mis à jour le ${new Date(p.updatedAt).toLocaleDateString('fr-FR')}</span>
-    </div>
-    <div style="margin-top:1rem;"><button class="btn btn-ghost btn-sm" onclick="navigate('dashboard')">← Retour au dashboard</button></div>
-  `;
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('page-project').classList.add('active');
+    ${premiumFeatures}
+    <div class="settings-section">
+      <h3 style="color:var(--danger);">Zone de danger</h3>
+      <div class="danger-zone">
+        <div class="settings-row" style="border:none;padding-bottom:0;">
+          <div><div class="settings-row-label">Supprimer le projet</div><div class="settings-row-sub">Supprime le projet, ses fichiers et toutes ses données.</div></div>
+          <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${p.id}')" style="display:flex;align-items:center;gap:.4rem;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Supprimer
+          </button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function saveSlug(projId){
+  const slug=document.getElementById('proj-slug-input')?.value.trim().toLowerCase().replace(/[^a-z0-9-]/g,'-');
+  if(!slug){toast('Slug invalide.','error');return;}
+  const projects=getProjects();const p=projects.find(x=>x.id===projId);if(!p)return;
+  p.slug=slug;p.updatedAt=Date.now();saveProjects(projects);
+  addLog(projId,'settings','Lien changé en : cloudy.app/p/'+slug);
+  toast('Lien mis à jour !','success');renderProjectDetail();
 }
 
 // ======================== GITHUB CLONE ========================
-function cloneGithub() {
-  const url = document.getElementById('github-url').value.trim();
-  const resultEl = document.getElementById('github-result');
-  if (!url || !url.includes('github.com')) { toast('Entrez une URL GitHub valide.', 'error'); return; }
-  const parts = url.replace(/\.git$/, '').split('/');
-  const repoName = parts[parts.length - 1] || 'projet-github';
-  const name = document.getElementById('github-name').value.trim() || repoName;
-  const desc = document.getElementById('github-desc').value.trim() || 'Cloné depuis ' + url;
-  const vis = document.getElementById('github-vis').value;
-  resultEl.textContent = '⏳ Cloudy clone le repo GitHub...';
-  setTimeout(() => {
-    const projects = getProjects();
-    projects.push({ id: uid(), name, desc, visibility: vis, tags: ['GitHub'], owner: currentUser.username, createdAt: Date.now(), updatedAt: Date.now(), deployed: false, deployedUrl: null, source: 'github: ' + url });
-    saveProjects(projects);
-    resultEl.textContent = '';
-    document.getElementById('github-url').value = '';
-    document.getElementById('github-name').value = '';
-    document.getElementById('github-desc').value = '';
-    toast('✅ Repo cloné et ajouté à votre dashboard !', 'success');
-    navigate('dashboard');
-  }, 1200);
+function cloneGithub(){
+  const url=document.getElementById('github-url').value.trim();
+  const resultEl=document.getElementById('github-result');
+  if(!url||!url.includes('github.com')){toast('Entrez une URL GitHub valide.','error');return;}
+  const parts=url.replace(/\.git$/,'').split('/');
+  const repoName=parts[parts.length-1]||'projet-github';
+  const name=document.getElementById('github-name').value.trim()||repoName;
+  const desc=document.getElementById('github-desc').value.trim()||'Cloné depuis '+url;
+  const vis=document.getElementById('github-vis').value;
+  const btn=document.getElementById('btn-clone');
+  btn.disabled=true;
+  resultEl.innerHTML=`<span style="color:var(--muted);">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;animation:spin 1s linear infinite;"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>
+    Cloudy clone le repo GitHub...
+  </span>`;
+  setTimeout(()=>{
+    const projects=getProjects();
+    const newP={id:mkid(),name,desc,visibility:vis,tags:['GitHub'],owner:currentUser.discordId||currentUser.username,ownerName:currentUser.username,createdAt:Date.now(),updatedAt:Date.now(),deployed:false,deployedUrl:null,source:'GitHub : '+url,slug:name.toLowerCase().replace(/[^a-z0-9]/g,'-'),envVars:{}};
+    projects.push(newP);saveProjects(projects);
+    addLog(newP.id,'github','Repo cloné depuis GitHub : '+url);
+    resultEl.innerHTML=`<span style="color:var(--success);">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;"><polyline points="20 6 9 17 4 12"/></svg>
+      Repo cloné avec succès !
+    </span>`;
+    document.getElementById('github-url').value='';
+    document.getElementById('github-name').value='';
+    document.getElementById('github-desc').value='';
+    btn.disabled=false;
+    setTimeout(()=>{resultEl.innerHTML='';navigate('dashboard');},1200);
+  },1400);
 }
 
 // ======================== PROFILE ========================
-function renderProfile() {
-  const u = currentUser;
-  document.getElementById('profile-avatar-big').textContent = u.username.charAt(0).toUpperCase();
-  document.getElementById('profile-username').textContent = u.username;
-  document.getElementById('profile-link-display').textContent = 'cloudy.app/' + (u.profileLink || u.username);
-  document.getElementById('profile-link-input').value = u.profileLink || u.username;
-  document.getElementById('profile-link-preview').textContent = u.profileLink || u.username;
-  document.getElementById('profile-link-input').oninput = function() {
-    document.getElementById('profile-link-preview').textContent = this.value || '...';
+function renderProfile(){
+  const u=currentUser;
+  const wrap=document.getElementById('profile-avatar-wrap');
+  if(u.avatar){wrap.innerHTML=`<div class="profile-avatar-big"><img src="${u.avatar}" alt=""/></div>`;}
+  else{wrap.innerHTML=`<div class="profile-avatar-init">${u.username.charAt(0).toUpperCase()}</div>`;}
+  document.getElementById('profile-username').textContent=u.username;
+  const link=u.profileLink||u.username;
+  document.getElementById('profile-link-display').textContent='cloudy.app/'+link;
+  document.getElementById('profile-link-input').value=link;
+  document.getElementById('profile-link-preview').textContent=link;
+  document.getElementById('profile-link-input').oninput=function(){
+    document.getElementById('profile-link-preview').textContent=this.value||'...';
   };
 }
 
-function saveProfileLink() {
-  const val = document.getElementById('profile-link-input').value.trim();
-  if (!val) { toast('Entrez un lien de profil.', 'error'); return; }
-  if (!/^[a-zA-Z0-9_-]{2,30}$/.test(val)) { toast('Lien invalide (lettres, chiffres, - ou _)', 'error'); return; }
-  const users = getUsers();
-  if (users[currentUser.username]) { users[currentUser.username].profileLink = val; saveUsers(users); }
-  currentUser.profileLink = val;
-  setCurrentUser(currentUser);
-  document.getElementById('profile-link-display').textContent = 'cloudy.app/' + val;
-  document.getElementById('profile-link-preview').textContent = val;
-  toast('Lien de profil mis à jour !', 'success');
+function saveProfileLink(){
+  const val=document.getElementById('profile-link-input').value.trim();
+  if(!val){toast('Entrez un lien de profil.','error');return;}
+  if(!/^[a-zA-Z0-9_-]{2,30}$/.test(val)){toast('Lien invalide (lettres, chiffres, - ou _)','error');return;}
+  const users=getUsers();
+  const uid=currentUser.discordId||currentUser.username;
+  if(users[uid]){users[uid].profileLink=val;saveUsers(users);}
+  currentUser.profileLink=val;setCurrentUser(currentUser);
+  document.getElementById('profile-link-display').textContent='cloudy.app/'+val;
+  document.getElementById('profile-link-preview').textContent=val;
+  toast('Lien de profil mis à jour !','success');
 }
 
 // ======================== MODAL HELPERS ========================
-function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m => m.classList.add('hidden')); });
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m=>m.classList.add('hidden'));});
 
 // ======================== TOAST ========================
-function toast(msg, type = '') {
-  const el = document.createElement('div');
-  el.className = 'toast-item ' + type;
-  el.textContent = msg;
-  document.getElementById('toast').appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+function toast(msg,type=''){
+  const el=document.createElement('div');el.className='toast-item '+type;el.textContent=msg;
+  document.getElementById('toast').appendChild(el);setTimeout(()=>el.remove(),3200);
 }
 
 // ======================== ESCAPE ========================
-function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 // ======================== EDITOR ========================
-let editorProjectId = null;
-let editorOpenTabs = []; // [{path, unsaved}]
-let editorActiveTab = null;
-let editorPrevPage = 'dashboard';
+let editorProjectId=null,editorOpenTabs=[],editorActiveTab=null,editorPrevPage='dashboard';
 
-function getProjectFiles(projId) {
-  return S.get('files_' + projId) || {};
-}
-function saveProjectFiles(projId, files) {
-  S.set('files_' + projId, files);
-}
+function getProjectFiles(pid){return S.get('files_'+pid)||{};}
+function saveProjectFiles(pid,f){S.set('files_'+pid,f);}
 
-function openEditor(projId) {
-  const projects = getProjects();
-  const p = projects.find(x => x.id === projId);
-  if (!p) return;
-  editorProjectId = projId;
-  editorOpenTabs = [];
-  editorActiveTab = null;
-  document.getElementById('editor-proj-name').textContent = '☁️ ' + p.name;
-  // Seed default files if empty
-  const files = getProjectFiles(projId);
-  if (Object.keys(files).length === 0) {
-    files['README.md'] = { type: 'file', content: '# ' + p.name + '\n\n' + (p.desc || 'Mon projet Cloudy.') + '\n' };
-    if ((p.tags || []).some(t => /react|vue|angular|html|css|js|ts/i.test(t))) {
-      files['index.html'] = { type: 'file', content: '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8" />\n  <title>' + p.name + '</title>\n</head>\n<body>\n  <h1>Hello from ' + p.name + ' !</h1>\n</body>\n</html>\n' };
-    }
-    if ((p.tags || []).some(t => /python/i.test(t))) {
-      files['main.py'] = { type: 'file', content: '# ' + p.name + '\nprint("Hello from ' + p.name + '")\n' };
-    }
-    if ((p.tags || []).some(t => /node|js|ts/i.test(t))) {
-      files['index.js'] = { type: 'file', content: '// ' + p.name + '\nconsole.log("Hello from ' + p.name + '");\n' };
-    }
-    saveProjectFiles(projId, files);
+function openEditor(projId){
+  const projects=getProjects();const p=projects.find(x=>x.id===projId);if(!p)return;
+  editorProjectId=projId;editorOpenTabs=[];editorActiveTab=null;
+  document.getElementById('editor-proj-name').textContent=p.name;
+  const files=getProjectFiles(projId);
+  if(!Object.keys(files).length){
+    files['README.md']={type:'file',content:'# '+p.name+'\n\n'+(p.desc||'Mon projet Cloudy.')+'\n'};
+    if((p.tags||[]).some(t=>/html|css|js|ts|react|vue/i.test(t)))files['index.html']={type:'file',content:'<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8"/>\n  <title>'+p.name+'</title>\n</head>\n<body>\n  <h1>'+p.name+'</h1>\n</body>\n</html>\n'};
+    if((p.tags||[]).some(t=>/python/i.test(t)))files['main.py']={type:'file',content:'# '+p.name+'\nprint("Hello from '+p.name+'")\n'};
+    if((p.tags||[]).some(t=>/node|js/i.test(t)))files['index.js']={type:'file',content:'// '+p.name+'\nconsole.log("Hello from '+p.name+'");\n'};
+    saveProjectFiles(projId,files);
   }
-  // Switch to editor page
-  editorPrevPage = document.querySelector('.page.active')?.id?.replace('page-', '') || 'dashboard';
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  editorPrevPage=document.querySelector('.page.active')?.id?.replace('page-','')||'dashboard';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
   document.getElementById('page-editor').classList.add('active');
-  renderFileTree();
-  renderEditorTabs();
-  updateEditorStatus();
+  renderFileTree();renderEditorTabs();updateEditorStatus();
 }
 
-function closeEditor() {
-  saveCurrentFile();
-  navigate(editorPrevPage === 'editor' ? 'dashboard' : editorPrevPage);
+function closeEditor(){saveCurrentFile();navigate(editorPrevPage==='editor'?'dashboard':editorPrevPage);}
+
+function getFileIcon(name){
+  const ext=name.split('.').pop().toLowerCase();
+  const m={html:'🌐',css:'🎨',js:'📜',ts:'📘',jsx:'⚛',tsx:'⚛',py:'🐍',json:'{}',md:'📝',txt:'📄',sh:'⚙',yml:'⚙',yaml:'⚙',env:'🔒',sql:'🗃',rs:'🦀',go:'🐹',java:'☕',php:'🐘',rb:'💎',cpp:'⚡',c:'⚡',cs:'🔷'};
+  return m[ext]||'📄';
+}
+function getLang(name){
+  const ext=name.split('.').pop().toLowerCase();
+  const m={html:'HTML',css:'CSS',js:'JavaScript',ts:'TypeScript',jsx:'JSX',tsx:'TSX',py:'Python',json:'JSON',md:'Markdown',txt:'Texte',sh:'Shell',yml:'YAML',yaml:'YAML',sql:'SQL',rs:'Rust',go:'Go',java:'Java',php:'PHP',rb:'Ruby',cpp:'C++',c:'C',cs:'C#'};
+  return m[ext]||ext.toUpperCase()||'—';
 }
 
-function getFileIcon(name, type) {
-  if (type === 'folder') return '📁';
-  const ext = name.split('.').pop().toLowerCase();
-  const icons = { html:'🌐', css:'🎨', js:'📜', ts:'📘', jsx:'⚛️', tsx:'⚛️', py:'🐍', json:'📋', md:'📝', txt:'📄', sh:'⚙️', yml:'⚙️', yaml:'⚙️', env:'🔒', gitignore:'👁️', sql:'🗃️', rs:'🦀', go:'🐹', java:'☕', php:'🐘', rb:'💎', cpp:'⚡', c:'⚡', cs:'🔷', swift:'🍎' };
-  return icons[ext] || '📄';
+function renderFileTree(){
+  const files=getProjectFiles(editorProjectId);
+  const tree=buildTree(files);
+  document.getElementById('file-tree').innerHTML=renderTreeNodes(tree,'');
 }
-
-function getLang(name) {
-  const ext = name.split('.').pop().toLowerCase();
-  const langs = { html:'HTML', css:'CSS', js:'JavaScript', ts:'TypeScript', jsx:'JSX', tsx:'TSX', py:'Python', json:'JSON', md:'Markdown', txt:'Texte', sh:'Shell', yml:'YAML', yaml:'YAML', sql:'SQL', rs:'Rust', go:'Go', java:'Java', php:'PHP', rb:'Ruby', cpp:'C++', c:'C', cs:'C#' };
-  return langs[ext] || ext.toUpperCase() || '—';
-}
-
-function renderFileTree() {
-  const files = getProjectFiles(editorProjectId);
-  const treeEl = document.getElementById('file-tree');
-  // Build tree structure
-  const tree = buildTree(files);
-  treeEl.innerHTML = renderTreeNodes(tree, '');
-}
-
-function buildTree(files) {
-  const tree = {};
-  Object.keys(files).sort().forEach(path => {
-    const parts = path.split('/');
-    let node = tree;
-    parts.forEach((part, i) => {
-      if (i === parts.length - 1) {
-        node[part] = { __file: true, path };
-      } else {
-        if (!node[part]) node[part] = { __folder: true, children: {}, path: parts.slice(0, i+1).join('/') };
-        node = node[part].children;
-      }
+function buildTree(files){
+  const tree={};
+  Object.keys(files).sort().forEach(path=>{
+    const parts=path.split('/');let node=tree;
+    parts.forEach((part,i)=>{
+      if(i===parts.length-1){node[part]={__file:true,path};}
+      else{if(!node[part])node[part]={__folder:true,children:{},path:parts.slice(0,i+1).join('/')};node=node[part].children;}
     });
   });
   return tree;
 }
-
-function renderTreeNodes(node, indent) {
-  let html = '';
-  const entries = Object.entries(node).sort(([a,av],[b,bv]) => {
-    const af = av.__folder ? 0 : 1, bf = bv.__folder ? 0 : 1;
-    if (af !== bf) return af - bf;
-    return a.localeCompare(b);
-  });
-  for (const [name, val] of entries) {
-    if (val.__folder) {
-      const isOpen = S.get('folder_open_' + editorProjectId + '_' + val.path) !== false;
-      html += `<div>
-        <div class="tree-item" style="padding-left:${indent ? indent + 'rem' : '.4rem'};" onclick="toggleFolder('${val.path}')">
-          <span class="tree-icon">${isOpen ? '📂' : '📁'}</span>
+function renderTreeNodes(node,depth){
+  let html='';
+  const entries=Object.entries(node).sort(([a,av],[b,bv])=>{const af=av.__folder?0:1,bf=bv.__folder?0:1;if(af!==bf)return af-bf;return a.localeCompare(b);});
+  for(const[name,val]of entries){
+    const pad=(depth*12+4)+'px';
+    if(val.__folder){
+      const open=S.get('fo_'+editorProjectId+'_'+val.path)!==false;
+      html+=`<div>
+        <div class="tree-item" style="padding-left:${pad}" onclick="toggleFolder('${val.path}')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${open?'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>':'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>'}</svg>
           <span class="tree-name">${esc(name)}</span>
           <div class="tree-actions" onclick="event.stopPropagation()">
-            <button class="icon-btn" onclick="promptNewFileIn('${val.path}')" title="Nouveau fichier ici">📄+</button>
-            <button class="icon-btn" onclick="promptDeleteFile('${val.path}', true)" title="Supprimer">🗑️</button>
+            <button class="icon-btn" onclick="promptNewFileIn('${val.path}')" title="Nouveau fichier ici"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+            <button class="icon-btn" onclick="promptDeleteFile('${val.path}',true)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
           </div>
         </div>
-        <div id="folder-${val.path.replace(/\//g,'_')}" ${isOpen ? '' : 'class="hidden"'}>
-          ${renderTreeNodes(val.children, (indent ? parseFloat(indent) : 0) + 1)}
-        </div>
+        <div ${open?'':'class="hidden"'}>${renderTreeNodes(val.children,depth+1)}</div>
       </div>`;
-    } else {
-      const isActive = editorActiveTab === val.path;
-      const tab = editorOpenTabs.find(t => t.path === val.path);
-      const unsaved = tab?.unsaved ? '<span class="unsaved-dot"></span>' : '';
-      html += `<div class="tree-item ${isActive ? 'active-file' : ''}" style="padding-left:${indent ? indent + 'rem' : '.4rem'};" onclick="openFile('${val.path}')">
-        <span class="tree-icon">${getFileIcon(name, 'file')}</span>
-        ${unsaved}<span class="tree-name">${esc(name)}</span>
+    }else{
+      const active=editorActiveTab===val.path;
+      const tab=editorOpenTabs.find(t=>t.path===val.path);
+      html+=`<div class="tree-item${active?' active-file':''}" style="padding-left:${pad}" onclick="openFile('${val.path}')">
+        <span style="font-size:.85rem;">${getFileIcon(name)}</span>
+        ${tab?.unsaved?'<span class="unsaved-dot"></span>':''}
+        <span class="tree-name">${esc(name)}</span>
         <div class="tree-actions" onclick="event.stopPropagation()">
-          <button class="icon-btn" onclick="promptRenameFile('${val.path}')" title="Renommer">✏️</button>
-          <button class="icon-btn" onclick="promptDeleteFile('${val.path}', false)" title="Supprimer">🗑️</button>
+          <button class="icon-btn" onclick="promptRenameFile('${val.path}')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="icon-btn" onclick="promptDeleteFile('${val.path}',false)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>
         </div>
       </div>`;
     }
@@ -1129,251 +1224,161 @@ function renderTreeNodes(node, indent) {
   return html;
 }
 
-function toggleFolder(path) {
-  const key = 'folder_open_' + editorProjectId + '_' + path;
-  const current = S.get(key) !== false;
-  S.set(key, !current);
-  renderFileTree();
-}
+function toggleFolder(path){const k='fo_'+editorProjectId+'_'+path;S.set(k,S.get(k)===false?true:false);renderFileTree();}
 
-function openFile(path) {
+function openFile(path){
   saveCurrentFile();
-  if (!editorOpenTabs.find(t => t.path === path)) {
-    editorOpenTabs.push({ path, unsaved: false });
-    if (editorOpenTabs.length > 8) editorOpenTabs.shift();
-  }
-  editorActiveTab = path;
-  const files = getProjectFiles(editorProjectId);
-  const content = files[path]?.content ?? '';
-  const codeEl = document.getElementById('code-editor');
-  const emptyEl = document.getElementById('editor-empty');
-  codeEl.value = content;
-  codeEl.classList.remove('hidden');
-  emptyEl.classList.add('hidden');
-  renderFileTree();
-  renderEditorTabs();
-  updateEditorStatus();
-  codeEl.focus();
+  if(!editorOpenTabs.find(t=>t.path===path)){editorOpenTabs.push({path,unsaved:false});if(editorOpenTabs.length>8)editorOpenTabs.shift();}
+  editorActiveTab=path;
+  const content=getProjectFiles(editorProjectId)[path]?.content??'';
+  const codeEl=document.getElementById('code-editor');
+  codeEl.value=content;codeEl.classList.remove('hidden');
+  document.getElementById('editor-empty').classList.add('hidden');
+  renderFileTree();renderEditorTabs();updateEditorStatus();codeEl.focus();
 }
 
-function closeTab(path, e) {
+function closeTab(path,e){
   e?.stopPropagation();
-  const tab = editorOpenTabs.find(t => t.path === path);
-  if (tab?.unsaved) { if (!confirm('Fermer sans sauvegarder ?')) return; }
-  editorOpenTabs = editorOpenTabs.filter(t => t.path !== path);
-  if (editorActiveTab === path) {
-    editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
-    if (editorActiveTab) openFile(editorActiveTab);
-    else {
-      document.getElementById('code-editor').classList.add('hidden');
-      document.getElementById('editor-empty').classList.remove('hidden');
-    }
+  const tab=editorOpenTabs.find(t=>t.path===path);
+  if(tab?.unsaved&&!confirm('Fermer sans sauvegarder ?'))return;
+  editorOpenTabs=editorOpenTabs.filter(t=>t.path!==path);
+  if(editorActiveTab===path){
+    editorActiveTab=editorOpenTabs[editorOpenTabs.length-1]?.path||null;
+    if(editorActiveTab)openFile(editorActiveTab);
+    else{document.getElementById('code-editor').classList.add('hidden');document.getElementById('editor-empty').classList.remove('hidden');}
   }
-  renderEditorTabs();
-  renderFileTree();
-  updateEditorStatus();
+  renderEditorTabs();renderFileTree();updateEditorStatus();
 }
 
-function renderEditorTabs() {
-  const tabsEl = document.getElementById('editor-tabs');
-  if (editorOpenTabs.length === 0) { tabsEl.innerHTML = ''; return; }
-  tabsEl.innerHTML = editorOpenTabs.map(t => {
-    const name = t.path.split('/').pop();
-    const active = t.path === editorActiveTab;
-    const dot = t.unsaved ? '<span class="unsaved-dot"></span>' : '';
-    return `<div class="editor-file-tab ${active ? 'active' : ''}" onclick="openFile('${t.path}')">
-      ${dot}${esc(name)}<span class="tab-close" onclick="closeTab('${t.path}', event)">×</span>
+function renderEditorTabs(){
+  const el=document.getElementById('editor-tabs');
+  el.innerHTML=editorOpenTabs.map(t=>{
+    const name=t.path.split('/').pop();
+    return `<div class="editor-file-tab${t.path===editorActiveTab?' active':''}" onclick="openFile('${t.path}')">
+      ${t.unsaved?'<span class="unsaved-dot"></span>':''}${esc(name)}<span onclick="closeTab('${t.path}',event)" style="margin-left:.3rem;opacity:.5;cursor:pointer;">×</span>
     </div>`;
   }).join('');
 }
 
-function onEditorInput() {
-  if (!editorActiveTab) return;
-  const tab = editorOpenTabs.find(t => t.path === editorActiveTab);
-  if (tab) tab.unsaved = true;
-  const lines = document.getElementById('code-editor').value.split('\n').length;
-  document.getElementById('editor-status-lines').textContent = lines + ' ligne' + (lines > 1 ? 's' : '');
-  document.getElementById('editor-status-saved').textContent = '● Modifié';
-  document.getElementById('editor-status-saved').style.color = 'var(--warn)';
-  renderEditorTabs();
-  renderFileTree();
+function onEditorInput(){
+  if(!editorActiveTab)return;
+  const tab=editorOpenTabs.find(t=>t.path===editorActiveTab);if(tab)tab.unsaved=true;
+  const lines=document.getElementById('code-editor').value.split('\n').length;
+  document.getElementById('editor-status-lines').textContent=lines+' ligne'+(lines>1?'s':'');
+  document.getElementById('editor-status-saved').textContent='● Modifié';
+  document.getElementById('editor-status-saved').style.color='var(--warn)';
+  renderEditorTabs();renderFileTree();
 }
 
-function saveCurrentFile() {
-  if (!editorActiveTab || !editorProjectId) return;
-  const content = document.getElementById('code-editor').value;
-  const files = getProjectFiles(editorProjectId);
-  if (files[editorActiveTab]) {
-    files[editorActiveTab].content = content;
-    saveProjectFiles(editorProjectId, files);
-    const tab = editorOpenTabs.find(t => t.path === editorActiveTab);
-    if (tab) tab.unsaved = false;
-    document.getElementById('editor-status-saved').textContent = '✓ Sauvegardé';
-    document.getElementById('editor-status-saved').style.color = 'var(--success)';
-    renderEditorTabs();
-    renderFileTree();
-    toast('Fichier sauvegardé.', 'success');
+function saveCurrentFile(){
+  if(!editorActiveTab||!editorProjectId)return;
+  const content=document.getElementById('code-editor').value;
+  const files=getProjectFiles(editorProjectId);
+  if(files[editorActiveTab]){
+    files[editorActiveTab].content=content;saveProjectFiles(editorProjectId,files);
+    const tab=editorOpenTabs.find(t=>t.path===editorActiveTab);if(tab)tab.unsaved=false;
+    document.getElementById('editor-status-saved').textContent='✓ Sauvegardé';
+    document.getElementById('editor-status-saved').style.color='var(--success)';
+    addLog(editorProjectId,'edit','Fichier sauvegardé : '+editorActiveTab);
+    renderEditorTabs();renderFileTree();toast('Fichier sauvegardé.','success');
   }
 }
 
-function updateEditorStatus() {
-  if (!editorActiveTab) {
-    document.getElementById('editor-status-file').textContent = 'Aucun fichier ouvert';
-    document.getElementById('editor-status-lang').textContent = '—';
-    document.getElementById('editor-status-lines').textContent = '0 lignes';
-    document.getElementById('editor-status-saved').textContent = '';
-    return;
+function updateEditorStatus(){
+  if(!editorActiveTab){
+    document.getElementById('editor-status-file').textContent='Aucun fichier ouvert';
+    document.getElementById('editor-status-lang').textContent='—';
+    document.getElementById('editor-status-lines').textContent='0 lignes';
+    document.getElementById('editor-status-saved').textContent='';return;
   }
-  const name = editorActiveTab.split('/').pop();
-  document.getElementById('editor-status-file').textContent = editorActiveTab;
-  document.getElementById('editor-status-lang').textContent = getLang(name);
-  const lines = document.getElementById('code-editor').value.split('\n').length;
-  document.getElementById('editor-status-lines').textContent = lines + ' ligne' + (lines > 1 ? 's' : '');
-  document.getElementById('editor-status-saved').textContent = '✓ Sauvegardé';
-  document.getElementById('editor-status-saved').style.color = 'var(--success)';
+  const name=editorActiveTab.split('/').pop();
+  document.getElementById('editor-status-file').textContent=editorActiveTab;
+  document.getElementById('editor-status-lang').textContent=getLang(name);
+  const lines=document.getElementById('code-editor').value.split('\n').length;
+  document.getElementById('editor-status-lines').textContent=lines+' ligne'+(lines>1?'s':'');
+  document.getElementById('editor-status-saved').textContent='✓ Sauvegardé';
+  document.getElementById('editor-status-saved').style.color='var(--success)';
 }
 
-function handleEditorKey(e) {
-  // Ctrl+S / Cmd+S → save
-  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveCurrentFile(); return; }
-  // Tab → insert spaces
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    const el = e.target;
-    const start = el.selectionStart, end = el.selectionEnd;
-    el.value = el.value.slice(0, start) + '  ' + el.value.slice(end);
-    el.selectionStart = el.selectionEnd = start + 2;
-    onEditorInput();
-  }
+function handleEditorKey(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveCurrentFile();return;}
+  if(e.key==='Tab'){e.preventDefault();const el=e.target,s=el.selectionStart,en=el.selectionEnd;el.value=el.value.slice(0,s)+'  '+el.value.slice(en);el.selectionStart=el.selectionEnd=s+2;onEditorInput();}
 }
 
-// ── New file / folder ──
-function promptNewFile() { promptNewFileIn(''); }
-function promptNewFileIn(parentPath) {
-  document.getElementById('modal-new-file-title').textContent = 'Nouveau fichier';
-  document.getElementById('modal-new-file-label').textContent = 'Nom du fichier';
-  document.getElementById('new-file-name').value = '';
-  document.getElementById('new-file-name').placeholder = 'ex: index.html, main.py';
-  document.getElementById('new-file-type').value = 'file';
-  document.getElementById('new-file-parent').value = parentPath;
-  openModal('modal-new-file');
-  setTimeout(() => document.getElementById('new-file-name').focus(), 100);
+function promptNewFile(){promptNewFileIn('');}
+function promptNewFileIn(parentPath){
+  document.getElementById('modal-new-file-title').textContent='Nouveau fichier';
+  document.getElementById('modal-new-file-label').textContent='Nom du fichier';
+  document.getElementById('new-file-name').value='';
+  document.getElementById('new-file-name').placeholder='ex: index.html, main.py';
+  document.getElementById('new-file-type').value='file';
+  document.getElementById('new-file-parent').value=parentPath;
+  openModal('modal-new-file');setTimeout(()=>document.getElementById('new-file-name').focus(),100);
 }
-function promptNewFolder() {
-  document.getElementById('modal-new-file-title').textContent = 'Nouveau dossier';
-  document.getElementById('modal-new-file-label').textContent = 'Nom du dossier';
-  document.getElementById('new-file-name').value = '';
-  document.getElementById('new-file-name').placeholder = 'ex: src, components, utils';
-  document.getElementById('new-file-type').value = 'folder';
-  document.getElementById('new-file-parent').value = '';
-  openModal('modal-new-file');
-  setTimeout(() => document.getElementById('new-file-name').focus(), 100);
+function promptNewFolder(){
+  document.getElementById('modal-new-file-title').textContent='Nouveau dossier';
+  document.getElementById('modal-new-file-label').textContent='Nom du dossier';
+  document.getElementById('new-file-name').value='';
+  document.getElementById('new-file-name').placeholder='ex: src, components';
+  document.getElementById('new-file-type').value='folder';
+  document.getElementById('new-file-parent').value='';
+  openModal('modal-new-file');setTimeout(()=>document.getElementById('new-file-name').focus(),100);
 }
-
-function createFileOrFolder() {
-  const name = document.getElementById('new-file-name').value.trim();
-  const type = document.getElementById('new-file-type').value;
-  const parent = document.getElementById('new-file-parent').value;
-  if (!name || name.includes('/') || name.includes('\\')) { toast('Nom invalide.', 'error'); return; }
-  const fullPath = parent ? parent + '/' + name : name;
-  const files = getProjectFiles(editorProjectId);
-  if (type === 'folder') {
-    // Create a placeholder .gitkeep inside folder
-    const keepPath = fullPath + '/.gitkeep';
-    if (!files[keepPath]) { files[keepPath] = { type: 'file', content: '' }; }
-    saveProjectFiles(editorProjectId, files);
-    closeModal('modal-new-file');
-    renderFileTree();
-    toast('Dossier créé : ' + fullPath, 'success');
-  } else {
-    if (files[fullPath]) { toast('Un fichier avec ce nom existe déjà.', 'error'); return; }
-    files[fullPath] = { type: 'file', content: defaultContent(name) };
-    saveProjectFiles(editorProjectId, files);
-    closeModal('modal-new-file');
-    renderFileTree();
-    openFile(fullPath);
-    toast('Fichier créé : ' + fullPath, 'success');
-  }
+function createFileOrFolder(){
+  const name=document.getElementById('new-file-name').value.trim();
+  const type=document.getElementById('new-file-type').value;
+  const parent=document.getElementById('new-file-parent').value;
+  if(!name||name.includes('/')){toast('Nom invalide.','error');return;}
+  const fullPath=parent?parent+'/'+name:name;
+  const files=getProjectFiles(editorProjectId);
+  if(type==='folder'){files[fullPath+'/.gitkeep']={type:'file',content:''};}
+  else{if(files[fullPath]){toast('Fichier déjà existant.','error');return;}files[fullPath]={type:'file',content:defContent(name)};}
+  saveProjectFiles(editorProjectId,files);closeModal('modal-new-file');renderFileTree();
+  if(type==='file')openFile(fullPath);
+  toast((type==='folder'?'Dossier':'Fichier')+' créé : '+fullPath,'success');
 }
-
-function defaultContent(name) {
-  const ext = name.split('.').pop().toLowerCase();
-  if (ext === 'html') return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8" />\n  <title>Page</title>\n</head>\n<body>\n  \n</body>\n</html>\n';
-  if (ext === 'css') return '/* Styles */\nbody {\n  margin: 0;\n  font-family: sans-serif;\n}\n';
-  if (ext === 'js') return '// Script\n\n';
-  if (ext === 'ts') return '// TypeScript\n\n';
-  if (ext === 'py') return '# Script Python\n\n';
-  if (ext === 'json') return '{\n  \n}\n';
-  if (ext === 'md') return '# ' + name.replace(/\.md$/, '') + '\n\n';
-  if (ext === 'sh') return '#!/bin/bash\n\n';
-  return '';
+function defContent(name){
+  const ext=name.split('.').pop().toLowerCase();
+  const m={html:'<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="UTF-8"/>\n  <title>Page</title>\n</head>\n<body>\n  \n</body>\n</html>\n',css:'/* Styles */\nbody { margin: 0; font-family: sans-serif; }\n',js:'// Script\n\n',ts:'// TypeScript\n\n',py:'# Script Python\n\n',json:'{\n  \n}\n',md:'# Titre\n\n',sh:'#!/bin/bash\n\n'};
+  return m[ext]||'';
 }
-
-// ── Rename ──
-function promptRenameFile(path) {
-  const name = path.split('/').pop();
-  document.getElementById('rename-file-name').value = name;
-  document.getElementById('rename-file-path').value = path;
-  openModal('modal-rename-file');
-  setTimeout(() => document.getElementById('rename-file-name').focus(), 100);
+function promptRenameFile(path){
+  document.getElementById('rename-file-name').value=path.split('/').pop();
+  document.getElementById('rename-file-path').value=path;
+  openModal('modal-rename-file');setTimeout(()=>document.getElementById('rename-file-name').focus(),100);
+}
+function doRenameFile(){
+  const oldPath=document.getElementById('rename-file-path').value;
+  const newName=document.getElementById('rename-file-name').value.trim();
+  if(!newName||newName.includes('/')){toast('Nom invalide.','error');return;}
+  const parts=oldPath.split('/');parts[parts.length-1]=newName;const newPath=parts.join('/');
+  const files=getProjectFiles(editorProjectId);
+  if(files[newPath]){toast('Fichier déjà existant.','error');return;}
+  files[newPath]=files[oldPath];delete files[oldPath];
+  editorOpenTabs=editorOpenTabs.map(t=>t.path===oldPath?{...t,path:newPath}:t);
+  if(editorActiveTab===oldPath)editorActiveTab=newPath;
+  saveProjectFiles(editorProjectId,files);closeModal('modal-rename-file');
+  renderFileTree();renderEditorTabs();updateEditorStatus();toast('Renommé.','success');
+}
+function promptDeleteFile(path,isFolder){
+  if(!confirm('Supprimer '+(isFolder?'le dossier':'le fichier')+' "'+path+'" ?'))return;
+  const files=getProjectFiles(editorProjectId);
+  if(isFolder){Object.keys(files).forEach(k=>{if(k===path||k.startsWith(path+'/'))delete files[k];});editorOpenTabs=editorOpenTabs.filter(t=>!t.path.startsWith(path+'/'));if(editorActiveTab?.startsWith(path+'/'))editorActiveTab=null;}
+  else{delete files[path];editorOpenTabs=editorOpenTabs.filter(t=>t.path!==path);if(editorActiveTab===path)editorActiveTab=null;}
+  saveProjectFiles(editorProjectId,files);
+  if(editorActiveTab)openFile(editorActiveTab);
+  else{document.getElementById('code-editor').classList.add('hidden');document.getElementById('editor-empty').classList.remove('hidden');updateEditorStatus();}
+  renderFileTree();renderEditorTabs();toast('Supprimé.','success');
 }
 
-function doRenameFile() {
-  const oldPath = document.getElementById('rename-file-path').value;
-  const newName = document.getElementById('rename-file-name').value.trim();
-  if (!newName || newName.includes('/')) { toast('Nom invalide.', 'error'); return; }
-  const parts = oldPath.split('/');
-  parts[parts.length - 1] = newName;
-  const newPath = parts.join('/');
-  const files = getProjectFiles(editorProjectId);
-  if (files[newPath]) { toast('Un fichier avec ce nom existe déjà.', 'error'); return; }
-  files[newPath] = files[oldPath];
-  delete files[oldPath];
-  // Update open tabs
-  editorOpenTabs = editorOpenTabs.map(t => t.path === oldPath ? { ...t, path: newPath } : t);
-  if (editorActiveTab === oldPath) editorActiveTab = newPath;
-  saveProjectFiles(editorProjectId, files);
-  closeModal('modal-rename-file');
-  renderFileTree();
-  renderEditorTabs();
-  updateEditorStatus();
-  toast('Renommé en ' + newName, 'success');
-}
-
-// ── Delete file / folder ──
-function promptDeleteFile(path, isFolder) {
-  if (!confirm('Supprimer ' + (isFolder ? 'le dossier' : 'le fichier') + ' "' + path + '" ?')) return;
-  const files = getProjectFiles(editorProjectId);
-  if (isFolder) {
-    Object.keys(files).forEach(k => { if (k === path || k.startsWith(path + '/')) delete files[k]; });
-    editorOpenTabs = editorOpenTabs.filter(t => !t.path.startsWith(path + '/') && t.path !== path);
-    if (editorActiveTab?.startsWith(path + '/') || editorActiveTab === path) {
-      editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
-    }
-  } else {
-    delete files[path];
-    editorOpenTabs = editorOpenTabs.filter(t => t.path !== path);
-    if (editorActiveTab === path) editorActiveTab = editorOpenTabs[editorOpenTabs.length - 1]?.path || null;
-  }
-  saveProjectFiles(editorProjectId, files);
-  if (editorActiveTab) openFile(editorActiveTab);
-  else {
-    document.getElementById('code-editor').classList.add('hidden');
-    document.getElementById('editor-empty').classList.remove('hidden');
-    updateEditorStatus();
-  }
-  renderFileTree();
-  renderEditorTabs();
-  toast('Supprimé.', 'success');
-}
-
-// Add Ctrl+S globally in editor
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 's' && document.getElementById('page-editor').classList.contains('active')) {
-    e.preventDefault();
-    saveCurrentFile();
-  }
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'&&document.getElementById('page-editor').classList.contains('active')){e.preventDefault();saveCurrentFile();}
 });
+
+// CSS anim spin
+const style=document.createElement('style');
+style.textContent='@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}';
+document.head.appendChild(style);
 </script>
 </body>
 </html>
