@@ -42,15 +42,26 @@
 
     /* ── AUTH ── */
     #auth-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
-    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 400px; }
+    .auth-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; width: 100%; max-width: 420px; }
     .auth-logo { text-align: center; margin-bottom: 1.8rem; }
     .auth-logo .cloud { font-size: 2.5rem; }
     .auth-logo h1 { font-size: 1.8rem; font-weight: 800; color: #fff; }
     .auth-logo p { color: var(--muted); font-size: .85rem; margin-top: .2rem; }
-    .auth-tabs { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
-    .auth-tab { flex: 1; padding: .5rem; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; font-size: .9rem; transition: all .2s; }
-    .auth-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .auth-err { color: var(--danger); font-size: .82rem; margin-top: .5rem; min-height: 1rem; }
+    .discord-badge { display: flex; align-items: center; gap: .7rem; background: #5865F2; border-radius: 12px; padding: .9rem 1rem; margin-bottom: 1.2rem; }
+    .discord-badge img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); }
+    .discord-badge-info { flex: 1; }
+    .discord-badge-name { font-weight: 700; color: #fff; font-size: .95rem; }
+    .discord-badge-sub { font-size: .78rem; color: rgba(255,255,255,.7); margin-top: .1rem; }
+    .discord-logo { width: 20px; height: 20px; vertical-align: middle; margin-right: .4rem; }
+    .auth-step { animation: fadeIn .2s ease; }
+    .not-member-box { background: #3b1a1a; border: 1px solid var(--danger); border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; }
+    .not-member-box p { font-size: .88rem; color: #fca5a5; margin-bottom: .8rem; line-height: 1.5; }
+    .btn-discord { background: #5865F2; color: #fff; }
+    .btn-discord:hover { background: #4752c4; opacity: 1; }
+    .code-inputs { display: flex; gap: .5rem; justify-content: center; margin: 1rem 0; }
+    .code-inputs input { width: 44px; height: 54px; text-align: center; font-size: 1.4rem; font-weight: 700; border-radius: 8px; padding: 0; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     /* ── LAYOUT ── */
     #app { display: none; }
@@ -186,25 +197,59 @@
       <h1>Cloudy</h1>
       <p>Hébergez, partagez et déployez vos projets</p>
     </div>
-    <div class="auth-tabs">
-      <button class="auth-tab active" onclick="switchAuthTab('login')">Connexion</button>
-      <button class="auth-tab" onclick="switchAuthTab('register')">Inscription</button>
+
+    <!-- ÉTAPE 1 : ID Discord -->
+    <div id="auth-step-1" class="auth-step">
+      <div class="field">
+        <label>
+          <svg class="discord-logo" viewBox="0 0 71 55" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0)"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z" fill="#5865F2"/></g><defs><clipPath id="clip0"><rect width="71" height="55"/></clipPath></defs></svg>
+          Ton ID Discord
+        </label>
+        <input id="discord-id-input" type="text" placeholder="ex: 123456789012345678" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')sendCode()" />
+        <small style="color:var(--muted);font-size:.75rem;margin-top:.3rem;display:block">Paramètres Discord → Mon compte → ID utilisateur (active le mode développeur)</small>
+      </div>
+      <button class="btn btn-discord" style="width:100%" onclick="sendCode()" id="btn-send-code">
+        <svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
+        Continuer avec Discord
+      </button>
+      <div class="auth-err" id="auth-err-1"></div>
     </div>
-    <!-- Login -->
-    <div id="tab-login">
-      <div class="field"><label>Nom d'utilisateur</label><input id="login-user" type="text" placeholder="ex: johndoe" /></div>
-      <div class="field"><label>Mot de passe</label><input id="login-pass" type="password" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Se connecter</button>
-      <div class="auth-err" id="login-err"></div>
+
+    <!-- Pas membre du serveur -->
+    <div id="auth-step-notmember" class="auth-step hidden">
+      <div id="auth-notmember-badge" class="discord-badge" style="margin-bottom:1rem;"></div>
+      <div class="not-member-box">
+        <p>Tu dois rejoindre le serveur support <strong>Cloudy</strong> pour pouvoir te connecter. Le bot Manager t'y attend !</p>
+        <a href="https://discord.gg/fPYhUMvjAR" target="_blank" class="btn btn-discord" style="width:100%;justify-content:center;text-decoration:none;display:flex;">
+          <svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;margin-right:.4rem;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg>
+          Rejoindre le serveur support
+        </a>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="showStep(1)" style="width:100%;margin-top:.5rem;">← Retour</button>
     </div>
-    <!-- Register -->
-    <div id="tab-register" class="hidden">
-      <div class="field"><label>Nom d'utilisateur</label><input id="reg-user" type="text" placeholder="ex: johndoe" /></div>
-      <div class="field"><label>Email</label><input id="reg-email" type="email" placeholder="ex: john@mail.com" /></div>
-      <div class="field"><label>Mot de passe</label><input id="reg-pass" type="password" placeholder="••••••••" /></div>
-      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Créer un compte</button>
-      <div class="auth-err" id="reg-err"></div>
+
+    <!-- ÉTAPE 2 : Code de vérification -->
+    <div id="auth-step-2" class="auth-step hidden">
+      <div id="auth-user-badge" class="discord-badge"></div>
+      <p style="color:var(--muted);font-size:.88rem;text-align:center;margin-bottom:.5rem;">
+        Le bot Manager t'a envoyé un code de vérification en message privé Discord.<br>Entre-le ci-dessous :
+      </p>
+      <div class="code-inputs" id="code-inputs">
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+        <input type="text" maxlength="1" class="code-digit" oninput="codeDigitInput(this)" onkeydown="codeDigitBack(event,this)" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="verifyCode()">Vérifier le code</button>
+      <div class="auth-err" id="auth-err-2"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:.8rem;">
+        <button class="btn btn-ghost btn-sm" onclick="showStep(1)">← Retour</button>
+        <button class="btn btn-ghost btn-sm" onclick="sendCode()">Renvoyer le code</button>
+      </div>
     </div>
+
   </div>
 </div>
 
@@ -509,42 +554,99 @@ window.onload = () => {
   if (u) { currentUser = u; showApp(); }
 };
 
-// ======================== AUTH ========================
-function switchAuthTab(tab) {
-  document.getElementById('tab-login').classList.toggle('hidden', tab !== 'login');
-  document.getElementById('tab-register').classList.toggle('hidden', tab !== 'register');
-  document.querySelectorAll('.auth-tab').forEach((el, i) => el.classList.toggle('active', (i === 0) === (tab === 'login')));
+// ======================== AUTH DISCORD ========================
+const API = '/api';
+let authDiscordId = null;
+
+function showStep(n) {
+  document.getElementById('auth-step-1').classList.toggle('hidden', n !== 1);
+  document.getElementById('auth-step-notmember').classList.toggle('hidden', n !== 'notmember');
+  document.getElementById('auth-step-2').classList.toggle('hidden', n !== 2);
+  document.getElementById('auth-err-1').textContent = '';
+  if (document.getElementById('auth-err-2')) document.getElementById('auth-err-2').textContent = '';
 }
 
-function doLogin() {
-  const user = document.getElementById('login-user').value.trim();
-  const pass = document.getElementById('login-pass').value;
-  const err = document.getElementById('login-err');
-  if (!user || !pass) { err.textContent = 'Remplissez tous les champs.'; return; }
-  const users = getUsers();
-  if (!users[user] || users[user].pass !== btoa(pass)) { err.textContent = 'Identifiants incorrects.'; return; }
+async function sendCode() {
+  const discordId = document.getElementById('discord-id-input').value.trim();
+  const err = document.getElementById('auth-err-1');
+  if (!discordId || discordId.length < 17) { err.textContent = 'Entrez un ID Discord valide (17-20 chiffres).'; return; }
+  const btn = document.getElementById('btn-send-code');
+  btn.disabled = true; btn.textContent = 'Envoi en cours...';
   err.textContent = '';
-  currentUser = { username: user, email: users[user].email, profileLink: users[user].profileLink || user };
-  setCurrentUser(currentUser);
-  showApp();
+  try {
+    const r = await fetch(API + '/discord/send-code', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ discordId })
+    });
+    const data = await r.json();
+    if (!data.ok) {
+      if (data.notMember) {
+        // Pas membre → affiche l'écran rejoindre
+        const badge = document.getElementById('auth-notmember-badge');
+        badge.innerHTML = data.avatar
+          ? `<img src="${data.avatar}" alt="avatar"/><div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username)}</div><div class="discord-badge-sub">ID : ${esc(discordId)}</div></div>`
+          : `<div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username || discordId)}</div></div>`;
+        showStep('notmember');
+        authDiscordId = discordId;
+      } else {
+        err.textContent = data.error || 'Erreur inconnue.';
+      }
+    } else {
+      authDiscordId = discordId;
+      // Affiche le badge utilisateur
+      const badge = document.getElementById('auth-user-badge');
+      badge.innerHTML = data.avatar
+        ? `<img src="${data.avatar}" alt="avatar"/><div class="discord-badge-info"><div class="discord-badge-name">${esc(data.globalName || data.username)}</div><div class="discord-badge-sub">@${esc(data.username)}</div></div>`
+        : `<div class="discord-badge-info"><div class="discord-badge-name">${esc(data.username)}</div></div>`;
+      showStep(2);
+      setTimeout(() => document.querySelector('.code-digit')?.focus(), 100);
+    }
+  } catch {
+    err.textContent = 'Impossible de joindre le serveur. Réessaie.';
+  }
+  btn.disabled = false;
+  btn.innerHTML = `<svg style="width:16px;height:16px;fill:#fff;flex-shrink:0;" viewBox="0 0 71 55" xmlns="http://www.w3.org/2000/svg"><path d="M60.1 4.9A58.6 58.6 0 0 0 45.5.8a40.6 40.6 0 0 0-1.8 3.7 54.2 54.2 0 0 0-16.3 0A38.5 38.5 0 0 0 25.6.8 58.5 58.5 0 0 0 11 4.9C1.6 19 -.9 32.7.3 46.2a59 59 0 0 0 18 9.1 44.7 44.7 0 0 0 3.9-6.3 38.4 38.4 0 0 1-6.1-2.9l1.5-1.1a42.1 42.1 0 0 0 36 0l1.5 1.1a38.3 38.3 0 0 1-6.1 2.9 44.8 44.8 0 0 0 3.9 6.3 58.8 58.8 0 0 0 18-9.1C72 30.6 68.3 17 60.1 4.9ZM23.7 37.9c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Zm23.6 0c-3.5 0-6.4-3.2-6.4-7.2s2.8-7.2 6.4-7.2c3.5 0 6.4 3.2 6.3 7.2 0 4-2.8 7.2-6.3 7.2Z"/></svg> Continuer avec Discord`;
 }
 
-function doRegister() {
-  const user = document.getElementById('reg-user').value.trim();
-  const email = document.getElementById('reg-email').value.trim();
-  const pass = document.getElementById('reg-pass').value;
-  const err = document.getElementById('reg-err');
-  if (!user || !email || !pass) { err.textContent = 'Remplissez tous les champs.'; return; }
-  if (!/^[a-zA-Z0-9_-]{3,20}$/.test(user)) { err.textContent = "Nom d'utilisateur invalide (3-20 caractères, lettres/chiffres/_/-)"; return; }
-  if (pass.length < 6) { err.textContent = 'Mot de passe trop court (min. 6 caractères).'; return; }
-  const users = getUsers();
-  if (users[user]) { err.textContent = "Ce nom d'utilisateur est déjà pris."; return; }
-  err.textContent = '';
-  users[user] = { pass: btoa(pass), email, profileLink: user };
-  saveUsers(users);
-  currentUser = { username: user, email, profileLink: user };
-  setCurrentUser(currentUser);
-  showApp();
+// Saisie du code chiffre par chiffre
+function codeDigitInput(el) {
+  el.value = el.value.replace(/\D/g, '').slice(0, 1);
+  if (el.value && el.nextElementSibling?.classList.contains('code-digit')) el.nextElementSibling.focus();
+  const digits = [...document.querySelectorAll('.code-digit')];
+  if (digits.every(d => d.value)) verifyCode();
+}
+function codeDigitBack(e, el) {
+  if (e.key === 'Backspace' && !el.value && el.previousElementSibling?.classList.contains('code-digit')) {
+    el.previousElementSibling.focus();
+  }
+}
+
+async function verifyCode() {
+  const code = [...document.querySelectorAll('.code-digit')].map(d => d.value).join('');
+  const err = document.getElementById('auth-err-2');
+  if (code.length < 6) { err.textContent = 'Entre les 6 chiffres du code.'; return; }
+  err.textContent = 'Vérification...';
+  try {
+    const r = await fetch(API + '/discord/verify-code', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ discordId: authDiscordId, code })
+    });
+    const data = await r.json();
+    if (!data.ok) { err.textContent = data.error || 'Code invalide.'; document.querySelectorAll('.code-digit').forEach(d => d.value = ''); document.querySelector('.code-digit')?.focus(); return; }
+    err.textContent = '';
+    // Sauvegarde la session
+    const u = data.user;
+    const users = getUsers();
+    if (!users[u.discordId]) {
+      users[u.discordId] = { username: u.globalName || u.username, discordId: u.discordId, avatar: u.avatar, profileLink: u.username };
+      saveUsers(users);
+    }
+    currentUser = { username: users[u.discordId].username || u.globalName || u.username, discordId: u.discordId, avatar: u.avatar, profileLink: users[u.discordId].profileLink || u.username, sessionToken: data.sessionToken };
+    setCurrentUser(currentUser);
+    showApp();
+  } catch {
+    err.textContent = 'Erreur de vérification. Réessaie.';
+  }
 }
 
 function doLogout() {
@@ -552,9 +654,9 @@ function doLogout() {
   S.del('current_user');
   document.getElementById('app').style.display = 'none';
   document.getElementById('auth-screen').style.display = 'flex';
-  document.getElementById('login-user').value = '';
-  document.getElementById('login-pass').value = '';
-  document.getElementById('login-err').textContent = '';
+  document.getElementById('discord-id-input').value = '';
+  document.querySelectorAll('.code-digit').forEach(d => d.value = '');
+  showStep(1);
   navigate('dashboard');
 }
 
@@ -562,8 +664,15 @@ function doLogout() {
 function showApp() {
   document.getElementById('auth-screen').style.display = 'none';
   document.getElementById('app').style.display = 'block';
-  const initials = currentUser.username.charAt(0).toUpperCase();
-  document.getElementById('nav-avatar').textContent = initials;
+  const avatarEl = document.getElementById('nav-avatar');
+  if (currentUser.avatar) {
+    avatarEl.innerHTML = `<img src="${currentUser.avatar}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="avatar"/>`;
+    avatarEl.style.background = 'none';
+    avatarEl.style.padding = '0';
+  } else {
+    avatarEl.textContent = currentUser.username.charAt(0).toUpperCase();
+    avatarEl.style.background = '';
+  }
   document.getElementById('welcome-text').textContent = 'BIENVENUE ' + currentUser.username.toUpperCase();
   navigate('dashboard');
 }
