@@ -43,3 +43,4 @@ publicDir = "."
 [userenv.shared]
 DISCORD_GUILD_ID = "1498598089878016111"
 DISCORD_SUPPORT_INVITE = "https://discord.gg/fPYhUMvjAR"
+SITE = "https://tonsite.com"
